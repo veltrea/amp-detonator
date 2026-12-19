@@ -97,7 +97,7 @@ The top row has the Gain, Bass, Middle, Treble, Presence, Sag, Gate and Reverb k
 
 ![BOOST page](images/02_boost.png)
 
-This page puts one drive pedal between the guitar and the amp, to push the amp harder or to tighten its low end. It is heard when Boost on the AMP page is On.
+This page puts one drive pedal between the guitar and the amp, to push the amp harder or to tighten its low end. It is heard when Boost on the AMP page is On. While Boost is Off, the pedal stops processing and uses no CPU.
 
 | # | Name | Range | Default | What it does |
 |---|---|---|---|---|
@@ -137,6 +137,8 @@ The top section is STEREO DIGITAL DELAY and the bottom section is PLATE REVERB. 
 | 31 | Rev Mix | 0 to 10 | 0.0 | Reverb amount; the same control as Reverb on the AMP page |
 
 Reverb is On from the start, but Rev Mix is 0, so no reverb is heard until you raise Rev Mix.
+
+When the delay or the reverb is Off, it stops processing and uses no CPU, so Detonator runs lighter. Leave them Off when you do not need them.
 
 ### The CAB page sets the input and output levels and the cabinet
 
@@ -212,7 +214,7 @@ If a folder with an earlier name, "HiGain Amp" or "AMP HiGain" (for example `vel
 ## CPU usage and limitations
 
 - To reduce CPU load, set Stages to 2 Stages or Cab Mode to EQ
-- The booster, delay and reverb add CPU load when in use. Turn them Off when you do not need them. The reverb does not run while Rev Mix is 0
+- The booster, delay and reverb stop processing and use no CPU when they are Off, so Detonator runs lighter. Leave them Off when you do not need them. The reverb also does not run while Rev Mix is 0
 - CPU figures measured on an MPC One with Detonator alone will be added here once available
 - The data wheel cannot change values; use touch or the Q-Link knobs
 
