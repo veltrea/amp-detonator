@@ -39,7 +39,7 @@ In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `
 - **Noise gate:** keeps down the noise that comes with high gain, before the signal reaches the amp.
 - **Four boosters:** put one circuit-simulated pedal in front of the amp: TS9, DS-1, Dist+ or RAT.
 - **Stereo delay and plate reverb:** after the cabinet. The delay can use different left and right times, or ping-pong.
-- **High Cut:** cuts harsh highs after the cabinet.
+- **High Cut:** cuts highs after the cabinet. With Low Cut, it removes the highs and lows that often get in the way when recording.
 
 ## Screen
 

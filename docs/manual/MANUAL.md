@@ -163,7 +163,7 @@ Modern UK 2, Modern US 2, Modern US 3, 80s UK 2, 80s US 2, Vintage UK 2, Vintage
 
 - Cabinets whose names end in "2" keep more mids and highs; those ending in "1" sound darker
 - All of the cabinets have a strong low end. If the low end is too big, lower Bass, raise Low Cut, or set Cab Mode to EQ
-- If the highs are harsh, lower High Cut
+- Highs and lows often get in the way when recording. Lower High Cut to cut the highs, and raise Low Cut to cut the lows
 - Switching cabinets, turning the cabinet off or using the EQ mode does not jump in volume
 - With Cab Mode set to EQ, a light EQ imitates a cabinet instead of using an impulse response. Use it to save CPU
 
