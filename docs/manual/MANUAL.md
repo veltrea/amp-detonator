@@ -124,7 +124,6 @@ Place your own WAV impulse responses (any sample rate, first channel used; 64-bi
 - `Content/IR/User/` inside the plugin folder
 
 There is no limit on the number of files, and only the chosen IR is loaded into memory so adding files does not increase RAM or CPU use. Subfolders up to 8 levels deep are scanned automatically; files placed directly in any of the three folders appear under "My IRs". On the CAB page, pick a folder with **Cab Folder** and step through files one by one with the **PREV / NEXT** buttons. Projects save the cabinet by filename, so adding or moving files later still recalls the same cabinet. Only use IRs you have the right to use.
-- This version cannot load your own impulse response files
 
 ## On the MPC Sample
 
