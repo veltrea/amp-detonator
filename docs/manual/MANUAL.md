@@ -108,7 +108,7 @@ This page puts one drive pedal between the guitar and the amp, to push the amp h
 
 All four pedals are circuit simulations of the real pedals.
 
-- **TS9:** an overdrive with a mid hump. Low Drive and high Level tighten the low end of a high-gain amp
+- **TS9:** an overdrive with a mid hump
 - **DS-1:** a hard, bright distortion
 - **Dist+:** a simple distortion with no tone control
 - **RAT:** a thick, rough distortion
