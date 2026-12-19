@@ -39,7 +39,7 @@
   ],
   "file32": "VST/higain-amp-arm32.so",
   "file64": "VST/higain-amp-arm64.so",
-  "description": "Detonator: a high-gain guitar amp simulator (tube gain stages, tone stack, power stage with sag, 17 built-in cabinet impulse responses and your own WAV IRs).",
+  "description": "Detonator: a high-gain guitar amp simulator (tube gain stages, tone stack, power stage with sag, 17 built-in cabinet impulse responses and your own WAV IRs), with four booster pedals, a stereo delay and a plate reverb.",
   "author": "veltrea",
   "url": "",
   "license": "MIT"

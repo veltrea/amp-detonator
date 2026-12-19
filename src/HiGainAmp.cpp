@@ -6,16 +6,18 @@
 // it, using classic (non-neural) amp modelling so it stays light enough for
 // the MPC's ARM processors.
 //
-// Signal flow (mono inside: the guitar is mono; L and R are averaged in and
-// the result goes to both outputs):
+// Signal flow (mono up to the cabinet: the guitar is mono; L and R are averaged
+// in. The delay and the reverb make the output stereo):
 //
 //   in -> Input gain -> Low Cut (high-pass) -> Noise gate
+//      -> booster pedal (TS9 / DS-1 / Dist+ / RAT, when Boost is On)
 //      -> [2x oversampled]  tight high-pass -> tube stage 1 -> filter
 //                            -> tube stage 2 -> filter -> (tube stage 3)
 //      -> tone stack (JCM800 / Bassman / Baxandall)
 //      -> power stage (soft clip with sag) -> Presence (high shelf)
 //      -> cabinet (impulse response convolution, or a light EQ model)
-//      -> Volume
+//      -> High Cut (low-pass) -> digital delay (mono or stereo)
+//      -> plate reverb (stereo) -> Volume
 //      -> fixed -9 dB output headroom (kOutputTrimDb) -> out L/R
 //
 // Third-party DSP (see THIRD_PARTY_LICENSES.md):

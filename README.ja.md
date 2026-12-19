@@ -4,7 +4,9 @@
 
 Akai MPC のスタンドアロン機と MPC Sample で動く、ハイゲインのギターアンプシミュレーターです。MPC 本体の Amp Sim では出しにくい、強く歪んだギターの音を作れます。
 
-Robin E. R. Davies さんの [ToobAmp](https://github.com/rerdavies/ToobAmp)（MIT ライセンス）をベースにしています。ToobAmp に含まれる真空管の歪み段・トーンスタック（JCM800 / Bassman / Baxandall）・ノイズゲート・17 種類の内蔵キャビネット IR を使い、パワー段の sag やユーザー自身の WAV 形式 IR 読み込みと合わせて、AMP と CAB の 2 画面で操作できるようにまとめました。
+Robin E. R. Davies さんの [ToobAmp](https://github.com/rerdavies/ToobAmp)（MIT ライセンス）をベースにしています。ToobAmp に含まれる真空管の歪み段・トーンスタック（JCM800 / Bassman / Baxandall）・ノイズゲート・17 種類の内蔵キャビネット IR を使い、パワー段の sag やユーザー自身の WAV 形式 IR 読み込みと合わせています。
+
+さらに、アンプの前に置くブースター（TS9・DS-1・Dist+・RAT の 4 種類）と、キャビネットのあとに置くステレオのディレイとプレートリバーブを入れました。画面は AMP・BOOST・FX・CAB の 4 ページです。
 
 MPC のプラグインの一覧とフォルダでは、アンプのプラグインをまとめて並べるために、先頭に「AMP」を付けた「AMP Detonator」（フォルダ名 `veltrea - VST - AMP Detonator`）と表示されます。
 
@@ -14,7 +16,11 @@ MPC のプラグインの一覧とフォルダでは、アンプのプラグイ�
 
 ![AMP ページ](docs/manual/images/01_amp.png)
 
-![CAB ページ](docs/manual/images/02_cab.png)
+![BOOST ページ](docs/manual/images/02_boost.png)
+
+![FX ページ](docs/manual/images/03_fx.png)
+
+![CAB ページ](docs/manual/images/04_cab.png)
 
 ## 動作環境
 
@@ -31,41 +37,28 @@ MPC のプラグインの一覧とフォルダでは、アンプのプラグイ�
 - **内蔵 17 種類 + ユーザー IR 対応:** 内蔵の 17 種類に加えて、自分の WAV 形式のキャビネット IR も読み込めます。軽い EQ でキャビネットを再現するモードもあります。
 - **音量のそろったキャビネット:** キャビネットを切り替えたり、キャビネットを Off や EQ モードにしたりしても、音量が大きく変わらないようにそろえてあります。
 - **ノイズゲート:** ハイゲインで出やすいノイズを、アンプに入る前に抑えられます。
+- **4 種類のブースター:** TS9・DS-1・Dist+・RAT の回路をシミュレーションしたペダルを、アンプの前に 1 台つなげます。
+- **ステレオのディレイとプレートリバーブ:** キャビネットのあとにかかります。ディレイは左と右で別の時間にでき、ピンポンにもできます。
+- **High Cut:** キャビネットのあとで、耳に痛い高音を削れます。
 
 ## 画面の構成
 
-画面は 2 ページあり、画面下のボタンで切り替えます。
+画面は 4 ページあり、画面下のボタンで切り替えます。
 
-- **AMP:** アンプヘッドの前面を模したページです。Gain・Bass・Middle・Treble・Presence・Sag・Gate のつまみが並びます。
-- **CAB:** プリアンプ設定とキャビネットを選ぶページです。PREAMP の段に Input Trim・Stages・Stack・Low Cut、CABINET の段にフォルダ表示（Cab Folder）・キャビネット表示（Cab）・前/次ボタン（Cab Step）・Cab Mode・Cab Level・Output があります。
+- **AMP:** アンプヘッドの前面を模したページです。Gain・Bass・Middle・Treble・Presence・Sag・Gate・Reverb のつまみと、ブースターのオンとオフ、Stages、Stack があります。
+- **BOOST:** アンプの前に置くペダルのページです。ペダルの種類（TS9・DS-1・Dist+・RAT）と、Drive・Tone・Level があります。
+- **FX:** ステレオのディレイとプレートリバーブのページです。
+- **CAB:** Input Trim・Output・Low Cut・High Cut と、キャビネットを選ぶ欄（フォルダ・キャビネット・前と次のボタン・Cab Mode）があります。
 
 ## 信号の流れ
 
-Input Trim → Low Cut → ノイズゲート → 真空管の歪み段（2 段か 3 段） → トーンスタック → パワー段（Sag） → Presence → キャビネット（IR / EQ） → Cab Level → Output
+Input Trim → Low Cut → ノイズゲート → ブースター（Boost が On のとき） → 真空管の歪み段（2 段か 3 段） → トーンスタック → パワー段（Sag） → Presence → キャビネット（IR / EQ） → High Cut → ディレイ → リバーブ → Output
 
-中ではモノラルで処理し、左右に同じ音を出します。
+キャビネットまではモノラルで処理します。ディレイとリバーブはステレオです。
 
 ## パラメーター
 
-| 番号 | 名前 | 範囲 | 内容 |
-|---|---|---|---|
-| 0 | Output | −40〜+6 dB | 出力レベル |
-| 1 | Gate | Off、−80〜−30 dB | ノイズゲートのスレッショルド。いちばん下まで下げると Off になります |
-| 2 | Input Trim | −12〜+12 dB | アンプに入るレベル。上げるほど強く歪みます |
-| 3 | Gain | 0〜10 | 歪みの量 |
-| 4 | Stages | 2 Stages / 3 Stages | 歪み段の数。2 Stages は軽く、歪みも控えめです |
-| 5 | Bass | 0〜10 | トーンスタックの低音 |
-| 6 | Mid | 0〜10 | トーンスタックの中音 |
-| 7 | Treble | 0〜10 | トーンスタックの高音 |
-| 8 | Stack | JCM800 / Bassman / Baxandall | トーンスタックの回路 |
-| 9 | Presence | 0〜10 | パワー段のあとの高音（3 kHz で ±8 dB） |
-| 10 | Sag | 0〜10 | 強く弾いたときに音が詰まる感じ |
-| 11 | Cab | 内蔵 17 種類・ユーザー IR / Off | キャビネットの IR |
-| 12 | Cab Mode | IR / EQ | IR の畳み込み、または軽い EQ によるキャビネットの再現 |
-| 13 | Low Cut | 20〜200 Hz | アンプの前で低音を削ります。上げると低音が締まります |
-| 14 | Cab Level | −12〜+12 dB | キャビネットのあとの音量の微調整 |
-| 15 | Cab Folder | Built-in・My IRs・サブフォルダ・Off | キャビネットのフォルダ切り替え |
-| 16 | Cab Step | Prev / − / Next | キャビネットを 1 つ前・1 つ次へ送るボタン |
+パラメーターの番号・範囲・初期値は、[マニュアル](docs/manual/MANUAL.ja.md)のページごとの表に載っています。
 
 内蔵の 17 種類の IR は Kristoffer Ekstrand（Adventure Kid）さんのもので、名前の末尾が「2」のものは中音と高音が比較的残り、「1」のものはより落ち着いた音になります。低音が多すぎるときは、Bass を下げる、Low Cut を上げる、Cab Mode を EQ にする、のいずれかを試してください。
 
@@ -77,11 +70,11 @@ Input Trim → Low Cut → ノイズゲート → 真空管の歪み段（2 段�
 
 ## MPC Sample での使い方
 
-MPC Sample では、Detonator は Knob FX として使います。本体の 3 つのつまみで Gain・Treble・Output を、SHIFT を押しながら Gate・Bass・Cab を操作できます。MPC Sample にはプラグインの画面が無いため、ほかのパラメーターは初期の値のままになります。
+MPC Sample では、Detonator は Knob FX として使います。本体の 3 つのつまみで Gain・Treble・Output を、SHIFT を押しながら Gate・Bass・Cab を操作できます。MPC Sample にはプラグインの画面が無いため、ほかのパラメーターは初期の値のままになります。ブースター・ディレイ・リバーブはかかりません。
 
 ## CPU 負荷
 
-CPU の負荷を軽くしたいときは、Stages を 2 Stages にするか、Cab Mode を EQ にしてください。MPC One での CPU 負荷は、単独で測定できしだいここに載せます。
+CPU の負荷を軽くしたいときは、Stages を 2 Stages にするか、Cab Mode を EQ にしてください。ブースター・ディレイ・リバーブは、使わないときは Off にしてください。MPC One での CPU 負荷は、単独で測定できしだいここに載せます。
 
 ## ライセンスとクレジット
 
@@ -89,6 +82,7 @@ Detonator は MIT ライセンスで公開しています。詳しくは `LICENS
 
 - Detonator: MIT ライセンス（Copyright (c) 2026 veltrea）
 - ソースコード: https://github.com/veltrea/amp-detonator
+- ブースターの 4 種類のペダル、ディレイ、リバーブは、veltrea のほかのプラグイン（Green Nine・Orange DS・Mustard Dist・Acid Line・AMP Quad Stack・Obsidian Stack）から写したものです。どれも MIT ライセンスです
 
 Detonator は、以下のオープンソースソフトウェアとデータを使って制作しています。詳しくは `THIRD_PARTY_LICENSES.md` を参照してください。
 
@@ -97,11 +91,15 @@ Detonator は、以下のオープンソースソフトウェアとデータを�
 - キャビネットの IR 17 種類: Kristoffer Ekstrand（Adventure Kid Research & Technology）さん、CC-BY-4.0
 - MPC Plugin SDK のフレームワーク: MIT ライセンス（Copyright (c) inMusic Brands）
 
+「JCM800」「Marshall」「Bassman」「Fender」「Tube Screamer」「TS9」「Ibanez」「BOSS」「DS-1」「MXR」「Distortion+」「RAT」「ProCo」は、それぞれの持ち主の商標です。元になった回路の種類を示すためにだけ使っています。Detonator は、これらの会社とは関係がありません。
+
 ## ソース構成
 
 - `src/HiGainAmp.cpp`: MPC 用プラグイン本体
 - `src/third_party/toobamp/`: ToobAmp のソースコード
 - `src/third_party/fftconvolver/`: FFTConvolver のソースコード
+- `src/TubeScreamer.h`・`src/DS1.h`・`src/DistPlus.h`・`src/RatDSP.h`: ブースターのペダル
+- `src/StereoDelay.h`・`src/PlateReverb.h`: ディレイとリバーブ
 - `Content/cab/`: キャビネットの IR
 - `art/`: 画面の絵を描画するスクリプト
 - `ui.json`: 画面の配置

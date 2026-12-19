@@ -6,7 +6,9 @@
 
 Detonator is an effect plugin for Akai MPC standalone hardware and the MPC Sample. It makes a guitar or bass sound as if it were played through a high-gain amp and cabinet, reaching the heavily distorted sounds that the MPC's own Amp Sim does not.
 
-It is built on Robin E. R. Davies's [ToobAmp](https://github.com/rerdavies/ToobAmp) (MIT license). Detonator uses ToobAmp's tube gain stages, tone stacks (JCM800, Bassman and Baxandall), noise gate and 17 built-in cabinet impulse responses, paired with a power stage with sag and your own WAV IR loading. The screen has two pages: AMP and CAB.
+It is built on Robin E. R. Davies's [ToobAmp](https://github.com/rerdavies/ToobAmp) (MIT license). Detonator uses ToobAmp's tube gain stages, tone stacks (JCM800, Bassman and Baxandall), noise gate and 17 built-in cabinet impulse responses, paired with a power stage with sag and your own WAV IR loading.
+
+On top of the amp it has a booster in front of the amp (four types: TS9, DS-1, Dist+ and RAT) and a stereo delay and plate reverb after the cabinet. The screen has four pages: AMP, BOOST, FX and CAB.
 
 In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `veltrea - VST - AMP Detonator`), so the amp plugins stay grouped together.
 
@@ -25,7 +27,7 @@ In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `
 
 Copy the plugin folder to `VST2 Plugins` and turn on two settings on the MPC.
 
-1. Download `detonator-0.9.0-mpc.zip` from [Releases](https://github.com/veltrea/amp-detonator/releases) and unzip it.
+1. Download the latest zip file from [Releases](https://github.com/veltrea/amp-detonator/releases) and unzip it.
 2. Copy the `veltrea - VST - AMP Detonator` folder into the `VST2 Plugins` folder on an MPC drive.
    - The drive can be an SD card, a USB drive or the MPC's internal drive
    - `VST2 Plugins` goes at the top level of the drive. Create it if it is not there
@@ -49,6 +51,8 @@ Copy the plugin folder to `VST2 Plugins` and turn on two settings on the MPC.
 
 How to check the OS version and these settings is in [Getting the MPC ready for external plugins](https://veltrea.github.io/mpc-plugin-setup-guide/), with pictures.
 
+If you are updating from an earlier version and the screen does not change, restart the MPC. The MPC keeps plugin screen images in a cache, so replacing the folder alone can leave the old screen showing.
+
 ## Loading onto a track
 
 Detonator is an effect, so you load it in a track's insert slot. Besides an audio track with a recorded guitar or bass, it can also go in the inserts of a program or a pad.
@@ -65,7 +69,7 @@ To process a guitar plugged into the MPC directly, put it in the inserts of an a
 
 Open the Detonator screen from the insert slot that holds Detonator.
 
-The **AMP** and **CAB** buttons at the bottom of the screen switch between the two pages.
+The **AMP**, **BOOST**, **FX** and **CAB** buttons at the bottom of the screen switch between the four pages.
 
 ## Screen layout and parameters
 
@@ -73,7 +77,7 @@ The **AMP** and **CAB** buttons at the bottom of the screen switch between the t
 
 ![AMP page](images/01_amp.png)
 
-From left to right: Gain, Bass, Middle, Treble, Presence, Sag and Gate.
+The top row has the Gain, Bass, Middle, Treble, Presence, Sag, Gate and Reverb knobs. The bottom row has the booster on/off switch, Stages and Stack. The STANDBY and POWER switches at the lower left are decoration.
 
 | # | Name | Range | Default | What it does |
 |---|---|---|---|---|
@@ -84,25 +88,72 @@ From left to right: Gain, Bass, Middle, Treble, Presence, Sag and Gate.
 | 9 | Presence | 0 to 10 | 5.0 | Highs after the power stage (±8 dB at 3 kHz) |
 | 10 | Sag | 0 to 10 | 3.0 | How much the sound squashes when played hard |
 | 1 | Gate | Off, −80 to −30 dB | −70 dB | Noise gate threshold; all the way down is Off |
+| 31 | Rev Mix | 0 to 10 | 0.0 | Reverb amount; the same control as MIX under PLATE REVERB on the FX page |
+| 18 | Boost | Off / On | Off | Booster on/off; choose the pedal and its sound on the BOOST page |
+| 4 | Stages | 2 Stages / 3 Stages | 3 Stages | Number of tube stages; 2 Stages is lighter and less saturated |
+| 8 | Stack | JCM800 / Bassman / Baxandall | JCM800 | Tone stack circuit |
 
-### The CAB page holds preamp setup and the cabinet browser
+### The BOOST page chooses the pedal in front of the amp
 
-![CAB page](images/02_cab.png)
+![BOOST page](images/02_boost.png)
 
-The upper PREAMP row has Input Trim, Stages, Stack and Low Cut. The lower CABINET section has the folder display (Cab Folder), cabinet display (Cab), Prev/Next buttons (Cab Step), Cab Mode, Cab Level and Output.
+This page puts one drive pedal between the guitar and the amp, to push the amp harder or to tighten its low end. It is heard when Boost on the AMP page is On.
+
+| # | Name | Range | Default | What it does |
+|---|---|---|---|---|
+| 37 | Boost Type | TS9 / DS-1 / Dist+ / RAT | TS9 | Pedal type |
+| 19 | Boost Drive | 0 to 10 | 2.0 | Pedal drive |
+| 20 | Boost Tone | 0 to 10 | 5.0 | Pedal tone; 10 is brightest. Dist+ has no tone control, so it does nothing there |
+| 21 | Boost Level | −12 to +18 dB | +6 dB | Level from the pedal into the amp; higher drives the amp harder |
+
+All four pedals are circuit simulations of the real pedals.
+
+- **TS9:** an overdrive with a mid hump. Low Drive and high Level tighten the low end of a high-gain amp
+- **DS-1:** a hard, bright distortion
+- **Dist+:** a simple distortion with no tone control
+- **RAT:** a thick, rough distortion
+
+### The FX page holds the delay and the reverb
+
+![FX page](images/03_fx.png)
+
+The top section is STEREO DIGITAL DELAY and the bottom section is PLATE REVERB. Both come after the cabinet.
+
+| # | Name | Range | Default | What it does |
+|---|---|---|---|---|
+| 22 | Delay | Off / On | Off | Delay on/off |
+| 23 | Delay Time | 20 to 2000 ms | 380 ms | Delay time; the left delay in Stereo |
+| 24 | Feedback | 0 to 90 % | 30 % | Repeats; the left delay in Stereo |
+| 26 | Delay Tone | 0 to 10 | 5.0 | Brightness of the repeats |
+| 32 | Delay Mode | Mono / Stereo | Stereo | Mono is one delay; Stereo is separate left and right delays |
+| 33 | Time R | 20 to 2000 ms | 285 ms | Right delay time in Stereo |
+| 34 | Feedback R | 0 to 90 % | 30 % | Right delay repeats in Stereo |
+| 35 | Cross | 0 to 100 % | 100 % | 0 % keeps left and right separate; 100 % bounces between them (ping-pong) |
+| 25 | Delay Mix | 0 to 100 % | 30 % | Delay level |
+| 27 | Reverb | Off / On | On | Reverb on/off |
+| 28 | Rev PreDelay | 0 to 500 ms | 30 ms | Time before the reverb starts |
+| 29 | Rev Decay | 0.5 to 8 s | 2.5 s | Length of the reverb tail |
+| 30 | Rev Tone | 0 to 10 | 5.0 | Brightness of the tail |
+| 31 | Rev Mix | 0 to 10 | 0.0 | Reverb amount; the same control as Reverb on the AMP page |
+
+Reverb is On from the start, but Rev Mix is 0, so no reverb is heard until you raise Rev Mix.
+
+### The CAB page sets the input and output levels and the cabinet
+
+![CAB page](images/04_cab.png)
+
+The top row has Input Trim, Output, Low Cut and High Cut. The CABINET section below has the folder display (Cab Folder), cabinet display (Cab), Prev/Next buttons (Cab Step) and Cab Mode.
 
 | # | Name | Range | Default | What it does |
 |---|---|---|---|---|
 | 2 | Input Trim | −12 to +12 dB | 0 dB | Level into the amp; higher hits the tubes harder |
-| 4 | Stages | 2 Stages / 3 Stages | 3 Stages | Number of tube stages; 2 Stages is lighter and less saturated |
-| 8 | Stack | JCM800 / Bassman / Baxandall | JCM800 | Tone stack circuit |
-| 13 | Low Cut | 20 to 200 Hz | 80 Hz | Cuts bass before the amp; raise it for a tighter low end |
-| 11 | Cab | 17 built-in + user IRs / Off | Modern UK 2 | Cabinet impulse response |
-| 12 | Cab Mode | IR / EQ | IR | Convolution, or a light EQ imitation of a cabinet |
-| 14 | Cab Level | −12 to +12 dB | 0 dB | Fine level trim after the cabinet |
 | 0 | Output | −40 to +6 dB | 0 dB | Output level |
-| 15 | Cab Folder | Built-in, My IRs, subfolders, Off | Built-in | Cabinet folder selector |
-| 16 | Cab Step | Prev / − / Next | − | Steps one cabinet back or forward |
+| 13 | Low Cut | 20 to 200 Hz | 80 Hz | Cuts bass before the amp; raise it for a tighter low end |
+| 36 | High Cut | 2000 to 20000 Hz | 20000 Hz | Cuts highs after the cabinet (12 dB/oct); 20000 Hz is off |
+| 14 | Cab Folder | Built-in, My IRs, subfolders, Off | Built-in | Cabinet folder selector |
+| 11 | Cab | 17 built-in + user IRs / Off | Modern UK 2 | Cabinet impulse response |
+| 15 | Cab Step | Prev / − / Next | − | Steps one cabinet back or forward |
+| 12 | Cab Mode | IR / EQ | IR | Convolution, or a light EQ imitation of a cabinet |
 
 ## Cabinets
 
@@ -112,7 +163,8 @@ Modern UK 2, Modern US 2, Modern US 3, 80s UK 2, 80s US 2, Vintage UK 2, Vintage
 
 - Cabinets whose names end in "2" keep more mids and highs; those ending in "1" sound darker
 - All of the cabinets have a strong low end. If the low end is too big, lower Bass, raise Low Cut, or set Cab Mode to EQ
-- Switching cabinets, turning the cabinet off or using the EQ mode does not jump in volume. Use Cab Level to fine-tune what is left
+- If the highs are harsh, lower High Cut
+- Switching cabinets, turning the cabinet off or using the EQ mode does not jump in volume
 - With Cab Mode set to EQ, a light EQ imitates a cabinet instead of using an impulse response. Use it to save CPU
 
 ### Adding your own cabinet IRs
@@ -123,7 +175,7 @@ Place your own WAV impulse responses (any sample rate, first channel used; 64-bi
 - `VST2 Plugins/Cab IRs/` (shared with other veltrea amp plugins)
 - `Content/IR/User/` inside the plugin folder
 
-There is no limit on the number of files, and only the chosen IR is loaded into memory so adding files does not increase RAM or CPU use. Subfolders up to 8 levels deep are scanned automatically; files placed directly in any of the three folders appear under "My IRs". On the CAB page, pick a folder with **Cab Folder** and step through files one by one with the **PREV / NEXT** buttons. Projects save the cabinet by filename, so adding or moving files later still recalls the same cabinet. Only use IRs you have the right to use.
+There is no limit on the number of files, and only the chosen IR is loaded into memory so adding files does not increase RAM or CPU use. Subfolders up to 8 levels deep are scanned automatically; files placed directly in any of the three folders appear under "My IRs". On the CAB page, pick a folder with **FOLDER** and step through files one by one with the **PREV / NEXT** buttons. Projects save the cabinet by filename, so adding or moving files later still recalls the same cabinet. Only use IRs you have the right to use.
 
 ## On the MPC Sample
 
@@ -141,13 +193,13 @@ On the MPC Sample, effects run as Knob FX.
 | Knob 2 | Treble | Bass |
 | Knob 3 | Output | Cab |
 
-The MPC Sample has no plugin screen, so the other parameters stay at their initial values.
+The MPC Sample has no plugin screen, so the other parameters stay at their initial values. The booster and the delay stay Off, and the reverb's Rev Mix stays at 0, so none of them is heard on the MPC Sample.
 
 ## Signal flow
 
-Input Trim → Low Cut → noise gate → tube gain stages (2 or 3) → tone stack → power stage (sag) → Presence → cabinet (IR / EQ) → Cab Level → Output
+Input Trim → Low Cut → noise gate → booster (when Boost is On) → tube gain stages (2 or 3) → tone stack → power stage (sag) → Presence → cabinet (IR / EQ) → High Cut → delay → reverb → Output
 
-The signal is processed in mono: left and right inputs are mixed together, and the same sound goes to both outputs.
+Everything up to the cabinet is processed in mono: left and right inputs are mixed together. The delay and the reverb are stereo and send different sounds to left and right. Without them, the same sound goes to both outputs.
 
 ## Uninstalling
 
@@ -160,9 +212,9 @@ If a folder with an earlier name, "HiGain Amp" or "AMP HiGain" (for example `vel
 ## CPU usage and limitations
 
 - To reduce CPU load, set Stages to 2 Stages or Cab Mode to EQ
+- The booster, delay and reverb add CPU load when in use. Turn them Off when you do not need them. The reverb does not run while Rev Mix is 0
 - CPU figures measured on an MPC One with Detonator alone will be added here once available
 - The data wheel cannot change values; use touch or the Q-Link knobs
-- Your own impulse response files cannot be loaded
 
 ## License and credits
 
@@ -170,6 +222,7 @@ Detonator is released under the MIT license.
 
 - Detonator: MIT license (Copyright (c) 2026 veltrea)
 - Source code: https://github.com/veltrea/amp-detonator
+- The four booster pedals, the delay and the reverb are copied from other veltrea plugins (Green Nine, Orange DS, Mustard Dist, Acid Line, AMP Quad Stack and Obsidian Stack), all under the MIT license
 
 Detonator uses the following open-source software and data.
 
@@ -177,3 +230,5 @@ Detonator uses the following open-source software and data.
 - [FFTConvolver](https://github.com/HiFi-LoFi/FFTConvolver): MIT license (Copyright (c) 2017 HiFi-LoFi). Cabinet convolution; includes the FFT by Takuya Ooura
 - 17 cabinet impulse responses: Kristoffer Ekstrand (Adventure Kid Research & Technology), [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
 - MPC Plugin SDK framework: MIT license (Copyright (c) inMusic Brands)
+
+"JCM800", "Marshall", "Bassman", "Fender", "Tube Screamer", "TS9", "Ibanez", "BOSS", "DS-1", "MXR", "Distortion+", "RAT" and "ProCo" are trademarks of their respective owners. They are used only to name the circuits these models are based on. Detonator is not affiliated with these companies.
