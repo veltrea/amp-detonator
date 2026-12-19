@@ -6,7 +6,7 @@
 
 Detonator は、Akai MPC スタンドアロン機と MPC Sample で動くエフェクトプラグインです。ギターやベースの音を、ハイゲインのアンプとキャビネットを通したような音にします。MPC 本体の Amp Sim では出しにくい、強く歪んだ音を作れます。
 
-ベースにしたのは Robin E. R. Davies さんの [ToobAmp](https://github.com/rerdavies/ToobAmp)（MIT ライセンス）です。Detonator では、真空管の歪み段、トーンスタック、sag のあるパワー段、ノイズゲートに、17 種類の内蔵キャビネット IR とユーザー自身の WAV 形式 IR を組み合わせました。画面は AMP と CAB の 2 ページです。
+Robin E. R. Davies さんの [ToobAmp](https://github.com/rerdavies/ToobAmp)（MIT ライセンス）をベースにしています。ToobAmp に含まれる真空管の歪み段・トーンスタック（JCM800 / Bassman / Baxandall）・ノイズゲート・17 種類の内蔵キャビネット IR を使い、パワー段の sag やユーザー自身の WAV 形式 IR 読み込みと合わせて、AMP と CAB の 2 画面で操作できるようにまとめました。
 
 MPC のプラグインの一覧とフォルダでは、アンプのプラグインをまとめて並べるために、先頭に「AMP」を付けた「AMP Detonator」（フォルダ名 `veltrea - VST - AMP Detonator`）と表示されます。
 

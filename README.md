@@ -4,7 +4,7 @@
 
 A high-gain guitar amp simulator for Akai MPC standalone hardware and the MPC Sample. It makes the heavily distorted guitar sounds that the MPC's own Amp Sim does not reach.
 
-It is built on Robin E. R. Davies's [ToobAmp](https://github.com/rerdavies/ToobAmp) (MIT license). Detonator combines tube gain stages, three tone stacks, a power stage with sag, a noise gate and 17 built-in cabinet impulse responses and your own WAV IRs, controlled from two pages (AMP and CAB).
+It is built on Robin E. R. Davies's [ToobAmp](https://github.com/rerdavies/ToobAmp) (MIT license). Detonator uses ToobAmp's tube gain stages, tone stacks (JCM800, Bassman and Baxandall), noise gate and 17 built-in cabinet impulse responses, paired with a power stage with sag and your own WAV IR loading across two pages (AMP and CAB).
 
 In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `veltrea - VST - AMP Detonator`), so the amp plugins stay grouped together.
 
@@ -26,7 +26,7 @@ In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `
 ## Features
 
 - **High-gain distortion:** two or three tube stages in a row, from crunch to high-gain lead.
-- **Three tone stacks:** JCM800, Bassman or Baxandall for the tone shaping after the distortion.
+- **Three tone stacks:** switch between the JCM800, Bassman and Baxandall circuits included in ToobAmp.
 - **Power stage sag:** the slight squash of a tube amp when you play hard.
 - **17 built-in cabinets plus user IRs:** load your own WAV cabinet impulse responses alongside the 17 built-in cabinets, or switch to a light EQ cabinet mode.
 - **Matched cabinet levels:** switching cabinets, turning the cabinet off or using the EQ mode does not jump in volume.

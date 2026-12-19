@@ -6,7 +6,7 @@
 
 Detonator is an effect plugin for Akai MPC standalone hardware and the MPC Sample. It makes a guitar or bass sound as if it were played through a high-gain amp and cabinet, reaching the heavily distorted sounds that the MPC's own Amp Sim does not.
 
-It is built on Robin E. R. Davies's [ToobAmp](https://github.com/rerdavies/ToobAmp) (MIT license). Detonator combines tube gain stages, tone stacks, a power stage with sag and a noise gate with 17 built-in cabinet impulse responses plus your own WAV IRs. The screen has two pages: AMP and CAB.
+It is built on Robin E. R. Davies's [ToobAmp](https://github.com/rerdavies/ToobAmp) (MIT license). Detonator uses ToobAmp's tube gain stages, tone stacks (JCM800, Bassman and Baxandall), noise gate and 17 built-in cabinet impulse responses, paired with a power stage with sag and your own WAV IR loading. The screen has two pages: AMP and CAB.
 
 In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `veltrea - VST - AMP Detonator`), so the amp plugins stay grouped together.
 
