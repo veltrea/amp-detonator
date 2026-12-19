@@ -23,46 +23,192 @@
         {
           "param": "Gain",
           "widget": "pedalknob",
-          "x": 130,
-          "y": 330
+          "x": 100,
+          "y": 274
         },
         {
           "param": "Bass",
           "widget": "pedalknob",
-          "x": 260,
-          "y": 330
+          "x": 222,
+          "y": 274
         },
         {
           "param": "Mid",
           "widget": "pedalknob",
-          "x": 390,
-          "y": 330
+          "x": 344,
+          "y": 274
         },
         {
           "param": "Treble",
           "widget": "pedalknob",
-          "x": 520,
-          "y": 330
+          "x": 466,
+          "y": 274
         },
         {
           "param": "Presence",
           "widget": "pedalknob",
-          "x": 680,
-          "y": 330
+          "x": 610,
+          "y": 274
         },
         {
           "param": "Sag",
           "widget": "pedalknob",
-          "x": 810,
-          "y": 330
+          "x": 732,
+          "y": 274
         },
         {
           "param": "Gate",
           "widget": "pedalknob",
-          "x": 940,
-          "y": 330
+          "x": 854,
+          "y": 274
         },
-        "empty"
+        {
+          "param": "Rev Mix",
+          "widget": "pedalknob",
+          "x": 976,
+          "y": 274
+        },
+        {
+          "param": "Boost",
+          "widget": "switch",
+          "x": 290,
+          "y": 468
+        },
+        {
+          "param": "Stages",
+          "widget": "switch",
+          "x": 602,
+          "y": 468
+        },
+        {
+          "param": "Stack",
+          "widget": "switch",
+          "x": 914,
+          "y": 468
+        }
+      ]
+    },
+    {
+      "name": "BOOST",
+      "layout": "free",
+      "background": "boost.png",
+      "controls": [
+        {
+          "param": "Boost Type",
+          "widget": "switch",
+          "x": 110,
+          "y": 286
+        },
+        {
+          "param": "Boost Drive",
+          "widget": "pedalknob",
+          "x": 470,
+          "y": 280
+        },
+        {
+          "param": "Boost Tone",
+          "widget": "pedalknob",
+          "x": 730,
+          "y": 280
+        },
+        {
+          "param": "Boost Level",
+          "widget": "pedalknob",
+          "x": 990,
+          "y": 280,
+          "polarity": "bipolar"
+        }
+      ]
+    },
+    {
+      "name": "FX",
+      "layout": "free",
+      "background": "fx.png",
+      "controls": [
+        {
+          "param": "Delay",
+          "widget": "switch",
+          "x": 64,
+          "y": 74
+        },
+        {
+          "param": "Delay Time",
+          "widget": "pedalknob",
+          "x": 380,
+          "y": 64
+        },
+        {
+          "param": "Feedback",
+          "widget": "pedalknob",
+          "x": 548,
+          "y": 64
+        },
+        {
+          "param": "Delay Tone",
+          "widget": "pedalknob",
+          "x": 716,
+          "y": 64
+        },
+        {
+          "param": "Delay Mode",
+          "widget": "switch",
+          "x": 64,
+          "y": 264
+        },
+        {
+          "param": "Time R",
+          "widget": "pedalknob",
+          "x": 380,
+          "y": 258
+        },
+        {
+          "param": "Feedback R",
+          "widget": "pedalknob",
+          "x": 548,
+          "y": 258
+        },
+        {
+          "param": "Cross",
+          "widget": "pedalknob",
+          "x": 716,
+          "y": 258
+        },
+        {
+          "param": "Reverb",
+          "widget": "switch",
+          "x": 64,
+          "y": 458
+        },
+        {
+          "param": "Rev PreDelay",
+          "widget": "pedalknob",
+          "x": 380,
+          "y": 452
+        },
+        {
+          "param": "Rev Decay",
+          "widget": "pedalknob",
+          "x": 548,
+          "y": 452
+        },
+        {
+          "param": "Rev Tone",
+          "widget": "pedalknob",
+          "x": 716,
+          "y": 452
+        },
+        {
+          "param": "Rev Mix",
+          "widget": "pedalknob",
+          "x": 1000,
+          "y": 452
+        },
+        {
+          "param": "Delay Mix",
+          "widget": "pedalknob",
+          "x": 1000,
+          "y": 161
+        }
       ]
     },
     {
@@ -73,26 +219,26 @@
         {
           "param": "Input Trim",
           "widget": "pedalknob",
-          "x": 120,
+          "x": 110,
           "y": 92,
           "polarity": "bipolar"
         },
         {
-          "param": "Stages",
-          "widget": "switch",
-          "x": 320,
-          "y": 116
-        },
-        {
-          "param": "Stack",
-          "widget": "switch",
-          "x": 675,
-          "y": 116
+          "param": "Output",
+          "widget": "pedalknob",
+          "x": 330,
+          "y": 92
         },
         {
           "param": "Low Cut",
           "widget": "pedalknob",
-          "x": 1040,
+          "x": 770,
+          "y": 92
+        },
+        {
+          "param": "High Cut",
+          "widget": "pedalknob",
+          "x": 990,
           "y": 92
         },
         {
@@ -127,22 +273,8 @@
           "param": "Cab Mode",
           "widget": "switch",
           "x": 885,
-          "y": 300
-        },
-        {
-          "param": "Cab Level",
-          "widget": "pedalknob",
-          "x": 860,
-          "y": 452,
-          "polarity": "bipolar"
-        },
-        {
-          "param": "Output",
-          "widget": "pedalknob",
-          "x": 1060,
-          "y": 452
-        },
-        "empty"
+          "y": 380
+        }
       ]
     }
   ]

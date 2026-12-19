@@ -8,7 +8,7 @@ Robin E. R. Davies さんの [ToobAmp](https://github.com/rerdavies/ToobAmp)（M
 
 MPC のプラグインの一覧とフォルダでは、アンプのプラグインをまとめて並べるために、先頭に「AMP」を付けた「AMP Detonator」（フォルダ名 `veltrea - VST - AMP Detonator`）と表示されます。
 
-- [紹介ページとマニュアル](https://veltrea.github.io/detonator/index.ja.html)
+- [紹介ページとマニュアル](https://veltrea.github.io/amp-detonator/index.ja.html)
 
 ## スクリーンショット
 
@@ -88,7 +88,7 @@ CPU の負荷を軽くしたいときは、Stages を 2 Stages にするか、Ca
 Detonator は MIT ライセンスで公開しています。詳しくは `LICENSE` を参照してください。
 
 - Detonator: MIT ライセンス（Copyright (c) 2026 veltrea）
-- ソースコード: https://github.com/veltrea/detonator
+- ソースコード: https://github.com/veltrea/amp-detonator
 
 Detonator は、以下のオープンソースソフトウェアとデータを使って制作しています。詳しくは `THIRD_PARTY_LICENSES.md` を参照してください。
 

@@ -25,7 +25,7 @@ In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `
 
 Copy the plugin folder to `VST2 Plugins` and turn on two settings on the MPC.
 
-1. Download `detonator-0.9.0-mpc.zip` from [Releases](https://github.com/veltrea/detonator/releases) and unzip it.
+1. Download `detonator-0.9.0-mpc.zip` from [Releases](https://github.com/veltrea/amp-detonator/releases) and unzip it.
 2. Copy the `veltrea - VST - AMP Detonator` folder into the `VST2 Plugins` folder on an MPC drive.
    - The drive can be an SD card, a USB drive or the MPC's internal drive
    - `VST2 Plugins` goes at the top level of the drive. Create it if it is not there
@@ -170,7 +170,7 @@ If a folder with an earlier name, "HiGain Amp" or "AMP HiGain" (for example `vel
 Detonator is released under the MIT license.
 
 - Detonator: MIT license (Copyright (c) 2026 veltrea)
-- Source code: https://github.com/veltrea/detonator
+- Source code: https://github.com/veltrea/amp-detonator
 
 Detonator uses the following open-source software and data.
 

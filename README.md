@@ -8,7 +8,7 @@ It is built on Robin E. R. Davies's [ToobAmp](https://github.com/rerdavies/ToobA
 
 In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `veltrea - VST - AMP Detonator`), so the amp plugins stay grouped together.
 
-- [Website and manual](https://veltrea.github.io/detonator/)
+- [Website and manual](https://veltrea.github.io/amp-detonator/)
 
 ## Screenshots
 
@@ -88,7 +88,7 @@ To reduce CPU load, set Stages to 2 Stages or Cab Mode to EQ. CPU figures measur
 Detonator is released under the MIT license. See `LICENSE` for details.
 
 - Detonator: MIT license (Copyright (c) 2026 veltrea)
-- Source code: https://github.com/veltrea/detonator
+- Source code: https://github.com/veltrea/amp-detonator
 
 Detonator uses the following open-source software and data. See `THIRD_PARTY_LICENSES.md` for details.
 

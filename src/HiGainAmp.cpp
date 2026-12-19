@@ -15,7 +15,7 @@
 //      -> tone stack (JCM800 / Bassman / Baxandall)
 //      -> power stage (soft clip with sag) -> Presence (high shelf)
 //      -> cabinet (impulse response convolution, or a light EQ model)
-//      -> Cab Level (fine trim; every cabinet is loudness-matched already) -> Volume
+//      -> Volume
 //      -> fixed -9 dB output headroom (kOutputTrimDb) -> out L/R
 //
 // Third-party DSP (see THIRD_PARTY_LICENSES.md):
@@ -41,6 +41,13 @@
 #include "third_party/toobamp/Filters/LowPassFilter.h"
 #include "third_party/toobamp/Filters/DownsamplingLowPassFilter.h"
 #include "third_party/fftconvolver/FFTConvolver.h"
+#include "TubeScreamer.h"
+#include "DS1.h"
+#include "DistPlus.h"
+#include "RatDSP.h"
+#include "StereoDelay.h"
+#include "dsp/delay_line.h"
+#include "PlateReverb.h"
 
 #include <algorithm>
 #include <array>
@@ -71,22 +78,46 @@ enum ParamIndex
     kCab,         // cabinet impulse response (or Off)
     kCabMode,     // cabinet model: IR (convolution) or EQ (light)
     kLowCut,      // high-pass on the input, Hz
-    kCabLevel,    // level after the cabinet, dB (each cabinet is already matched; this is a fine trim)
     kCabFolder,   // folder of the cabinet list: choosing one moves Cab to its first file
     kCabStep,     // Prev / - / Next: moves Cab by one and goes back to "-"
     kNameSize,    // set by the plugin: the text size in which the cabinet name fits its window
     kFolderSize,  // set by the plugin: the text size in which the folder name fits its window
+    // Pre-amp booster pedals (from Acid Line: TS9, DS-1, Dist+, RAT; MIT, veltrea).
+    kBoost,       // Booster On/Off: Off / On (default Off: amp as before). Was Off / TS9 / DS-1 / Dist+ / RAT.
+    kBoostDrive,  // pedal Drive / Distortion, 0..10
+    kBoostTone,   // pedal Tone, 0..10 (10 = brightest; Dist+ has no tone control)
+    kBoostLevel,  // pedal output level into the amp, dB (-12..+18)
+    // Post-cab digital delay (from AMP Quad Stack, folder "Ebony Stack", src/Delay.h; MIT, veltrea).
+    kDelayOn,     // Off / On
+    kDelayTime,   // ms, 20..2000 (Stereo: the left delay)
+    kDelayFb,     // feedback, 0..90 % (Stereo: the left delay)
+    kDelayMix,    // repeat level, 0..100 %
+    kDelayTone,   // brightness of the repeats, 0..10 (low-pass 1.5 kHz .. 12 kHz)
+    // Post-cab stereo plate reverb (from Acid Line / Obsidian Stack; MIT, veltrea).
+    kRevOn,       // Off / On
+    kRevPre,      // pre-delay, ms, 0..500
+    kRevDecay,    // decay time, s, 0.5..8
+    kRevTone,     // tail damping, 0..10 (2 kHz .. 12 kHz)
+    kRevMix,      // reverb level, 0..10
+    // Stereo side of the digital delay (appended so the reverb keeps its indices).
+    kDelayStereo, // Mono (one delay, repeats on both sides) / Stereo (two delays, left and right)
+    kDelayTimeR,  // Stereo: the right delay's time, ms
+    kDelayFbR,    // Stereo: the right delay's feedback, 0..90 %
+    kDelayCross,  // Stereo: 0 % two separate delays .. 100 % ping-pong
+    // High Cut after the cabinet (before Delay / Reverb): low-pass, 12 dB/oct. 20000 Hz = off.
+    kHighCut,     // low-pass after the cabinet, Hz
+    kBoostType,   // booster pedal while Boost is On: TS9 / DS-1 / Dist+ / RAT (kept when Boost is Off)
     kNumParams
 };
 
 constexpr float kGateOffDb = -80.0f;
 
-// Fixed output headroom, applied with Volume and Cab Level. With every 0..10 knob at 10, Input
+// Fixed output headroom, applied with Volume. With every 0..10 knob at 10, Input
 // anywhere in its range, every stack and every cabinet, the loudest case (Baxandall, Sag 10,
 // "Speaker 2") peaked at +7.8 dBFS before this trim, with the level test signal and with a
 // recording of a distortion pedal from an MPC (measured 2026-12-09, all knobs at 0, 5 and 10).
 // -9 dB keeps that case near -1 dBFS, so the default Volume of 0 dB never clips; users can
-// still raise Volume or Cab Level on purpose.
+// still raise Volume on purpose.
 constexpr float kOutputTrimDb = -9.0f;
 
 // Signal into the power stage, and the make-up after it that keeps the default settings as loud
@@ -286,18 +317,58 @@ public:
         addParam(mpc::choiceParam("cab",      "Cab",      cabs_.labels(), 0));
         addParam(mpc::choiceParam("cabmode",  "Cab Mode", {"IR", "EQ"}, 0));
         addParam(mpc::logParam   ("lowcut",   "Low Cut",  20.0f, 200.0f, 80.0f, "Hz", 0));
-        addParam(mpc::floatParam ("cablevel", "Cab Level", -12.0f, 12.0f, 0.0f, "dB", 1));
         addParam(mpc::choiceParam("cabfolder", "Cab Folder", cabs_.folders(), 0));
         addParam(mpc::choiceParam("cabstep",   "Cab Step",   {"Prev", "-", "Next"}, 1));
         addParam(mpc::choiceParam("namesize",  "Name Size",  mpc::kTextSizes, 0));
         addParam(mpc::choiceParam("foldersize","Folder Size", mpc::kTextSizes, 0));
+        addParam(mpc::choiceParam("boost",     "Boost",       {"Off", "On"}, 0));
+        addParam(mpc::floatParam ("bdrive",    "Boost Drive", 0.0f, 10.0f, 2.0f, "", 1));
+        addParam(mpc::floatParam ("btone",     "Boost Tone",  0.0f, 10.0f, 5.0f, "", 1));
+        addParam(mpc::floatParam ("blevel",    "Boost Level", -12.0f, 18.0f, 6.0f, "dB", 1));
+        addParam(mpc::choiceParam("delay",     "Delay",       {"Off", "On"}, 0));
+        addParam(mpc::logParam   ("dtime",     "Delay Time",  20.0f, 2000.0f, 380.0f, "ms", 0));
+        addParam(mpc::floatParam ("dfb",       "Feedback",    0.0f, 90.0f, 30.0f, "%", 0));
+        addParam(mpc::floatParam ("dmix",      "Delay Mix",   0.0f, 100.0f, 30.0f, "%", 0));
+        addParam(mpc::floatParam ("dtone",     "Delay Tone",  0.0f, 10.0f, 5.0f, "", 1));
+        addParam(mpc::choiceParam("reverb",    "Reverb",      {"Off", "On"}, 1));
+        addParam(mpc::floatParam ("rpre",      "Rev PreDelay", 0.0f, 500.0f, 30.0f, "ms", 0));
+        addParam(mpc::logParam   ("rdecay",    "Rev Decay",   0.5f, 8.0f, 2.5f, "s", 1));
+        addParam(mpc::floatParam ("rtone",     "Rev Tone",    0.0f, 10.0f, 5.0f, "", 1));
+        addParam(mpc::floatParam ("rmix",      "Rev Mix",     0.0f, 10.0f, 0.0f, "", 1));
+        addParam(mpc::choiceParam("dstereo",   "Delay Mode",  {"Mono", "Stereo"}, 1));
+        addParam(mpc::logParam   ("dtimer",    "Time R",      20.0f, 2000.0f, 285.0f, "ms", 0));
+        addParam(mpc::floatParam ("dfbr",      "Feedback R",  0.0f, 90.0f, 30.0f, "%", 0));
+        addParam(mpc::floatParam ("dcross",    "Cross",       0.0f, 100.0f, 100.0f, "%", 0));
+        addParam(mpc::logParam   ("highcut",   "High Cut",    2000.0f, 20000.0f, 20000.0f, "Hz", 0));
+        addParam(mpc::choiceParam("btype",     "Boost Type",  {"TS9", "DS-1", "Dist+", "RAT"}, 0));
 
-        //                     Vol   Gate  In   Gain Stg  Bass Mid  Treb Stack Pres Sag  Cab  Mode LowCut CabLvl Fld  Step NSz  FSz
-        addProgram("Lead",     {0.0f, -70.f, 0.0f, 7.0f, 1.f, 5.0f, 6.0f, 6.0f, 0.f, 6.0f, 3.0f, 0.f, 0.f, 80.0f, 0.0f, 0.f, 1.f, 0.f, 0.f});
-        addProgram("Rhythm",   {0.0f, -65.f, 0.0f, 5.5f, 1.f, 6.0f, 4.0f, 6.0f, 0.f, 5.0f, 2.0f, 1.f, 0.f, 90.0f, 0.0f, 0.f, 1.f, 0.f, 0.f});
-        addProgram("Tight",    {0.0f, -60.f, 3.0f, 6.0f, 1.f, 4.0f, 6.0f, 7.0f, 0.f, 6.0f, 1.0f, 2.f, 0.f, 140.0f, 0.0f, 0.f, 1.f, 0.f, 0.f});
-        addProgram("Crunch",   {0.0f, -80.f, 0.0f, 3.0f, 0.f, 5.0f, 5.0f, 5.0f, 1.f, 5.0f, 4.0f, 5.f, 0.f, 60.0f, 0.0f, 0.f, 1.f, 0.f, 0.f});
-        addProgram("Light EQ Cab", {0.0f, -70.f, 0.0f, 6.0f, 1.f, 5.0f, 5.0f, 5.0f, 0.f, 5.0f, 3.0f, 0.f, 1.f, 80.0f, 0.0f, 0.f, 1.f, 0.f, 0.f});
+        auto program = [this](const char* name, std::initializer_list<std::pair<int, float>> overrides)
+        {
+            std::vector<float> v((size_t)numParams());
+            for (int i = 0; i < numParams(); ++i) v[(size_t)i] = param(i).def;
+            for (const auto& o : overrides) v[(size_t)o.first] = o.second;
+            addProgram(name, std::move(v));
+        };
+        program("Lead",         {{kGain, 7.0f}, {kMid, 6.0f}, {kTreble, 6.0f}, {kPresence, 6.0f}});
+        program("Rhythm",       {{kGate, -65.0f}, {kGain, 5.5f}, {kBass, 6.0f}, {kMid, 4.0f}, {kTreble, 6.0f}, {kSag, 2.0f}, {kCab, 1.0f}, {kLowCut, 90.0f}});
+        program("Tight",        {{kGate, -60.0f}, {kInput, 3.0f}, {kGain, 6.0f}, {kBass, 4.0f}, {kMid, 6.0f}, {kTreble, 7.0f}, {kPresence, 6.0f}, {kSag, 1.0f}, {kCab, 2.0f}, {kLowCut, 140.0f}});
+        program("Crunch",       {{kGate, -80.0f}, {kGain, 3.0f}, {kStages, 0.0f}, {kStack, 1.0f}, {kSag, 4.0f}, {kCab, 5.0f}, {kLowCut, 60.0f}});
+        program("Light EQ Cab", {{kCabMode, 1.0f}});
+        program("TS9 Boosted Lead", {
+            {kGate, -65.0f}, {kGain, 6.5f}, {kBass, 4.5f}, {kMid, 6.0f}, {kTreble, 6.0f}, {kPresence, 6.0f},
+            {kBoost, 1.0f}, {kBoostType, 0.0f}, {kBoostDrive, 1.5f}, {kBoostTone, 6.0f}, {kBoostLevel, 6.0f},
+            {kRevOn, 1.0f}, {kRevPre, 30.0f}, {kRevDecay, 1.8f}, {kRevTone, 5.0f}, {kRevMix, 3.0f}
+        });
+        program("RAT Fuzz", {
+            {kGate, -65.0f}, {kGain, 4.5f}, {kStages, 0.0f}, {kStack, 1.0f}, {kBass, 5.5f}, {kMid, 5.5f}, {kTreble, 5.5f}, {kSag, 4.0f}, {kCab, 5.0f},
+            {kBoost, 1.0f}, {kBoostType, 3.0f}, {kBoostDrive, 6.5f}, {kBoostTone, 5.5f}, {kBoostLevel, 3.0f}
+        });
+        program("Ambient Lead", {
+            {kGate, -68.0f}, {kGain, 7.0f}, {kMid, 6.0f}, {kTreble, 6.0f}, {kPresence, 6.0f},
+            {kBoost, 1.0f}, {kBoostType, 0.0f}, {kBoostDrive, 2.0f}, {kBoostTone, 6.0f}, {kBoostLevel, 3.0f},
+            {kDelayOn, 1.0f}, {kDelayTime, 380.0f}, {kDelayFb, 40.0f}, {kDelayMix, 35.0f},
+            {kRevOn, 1.0f}, {kRevPre, 40.0f}, {kRevDecay, 3.2f}, {kRevTone, 5.5f}, {kRevMix, 4.5f}
+        });
 
         player_.onTick = [this] { releaseCabStep(); };
         player_.start();
@@ -367,12 +438,24 @@ public:
         eqCab_[3].setCoeffs(mpc::dsp::BiquadCoeffs::lowpass(sampleRate, 5000.0f, 0.7f));
         eqCab_[4].setCoeffs(mpc::dsp::BiquadCoeffs::lowpass(sampleRate, 5500.0f, 0.9f));
 
+        ts_.prepare(sampleRate);
+        ts_.setModel(true);       // TS9
+        ds_.prepare(sampleRate);
+        dp_.prepare(sampleRate);
+        rat_.prepare(sampleRate);
+        delay_.prepare(sampleRate);
+        stereoDelay_.prepare(sampleRate);
+        reverb_.prepare(sampleRate);
+        fxSmooth_ = 1.0f - std::exp(-1.0f / (0.010f * (float)sampleRate));
+        boostDrive_ = boostTone_ = -1.0f;
+
         lastStack_ = -1;          // force tone stack and gain updates on the first block
         lastGain_ = -1.0f;
         lastStages_ = -1;
         lastGate_ = 1.0f;
         lastPresence_ = -1.0f;
         lastLowCut_ = -1.0f;
+        lastHighCut_ = -1.0f;
         prepared_ = true;
         fitNames(false);
         player_.request(cabs_.clampIndex(getInt(kCab)));
@@ -390,11 +473,19 @@ public:
         toneStack_.Reset();
         baxandall_.Reset();
         lowCut_.reset();
+        highCut_.reset();
         presence_.reset();
         for (auto& b : eqCab_) b.reset();
         player_.reset();
+        ts_.reset(); ds_.reset(); dp_.reset(); rat_.reset();
+        delay_.reset();
+        stereoDelay_.reset();
+        reverb_.reset();
+        delayMix_ = 0.0f;
+        boostLevel_ = dbToGain(mpc::clamp(get(kBoostLevel), -12.0f, 18.0f));
+        revMix_     = 0.0f;
         sagEnv_ = 0.0f;
-        volume_ = dbToGain(get(kVolume) + get(kCabLevel) + kOutputTrimDb);
+        volume_ = dbToGain(get(kVolume) + kOutputTrimDb);
         input_  = dbToGain(get(kInput));
     }
 
@@ -402,8 +493,10 @@ public:
     {
         const int n = std::min(ctx.numFrames, maxBlock_);
         updateControls();
+        const float boostLevelTarget = updateBoost();
+        const float revMixTarget     = updateDelayReverb();
 
-        const float targetVol = dbToGain(get(kVolume) + get(kCabLevel) + kOutputTrimDb);
+        const float targetVol = dbToGain(get(kVolume) + kOutputTrimDb);
         const float targetIn  = dbToGain(get(kInput));
         const bool  threeStages = getInt(kStages) == 1;
         const int   stack = getInt(kStack);
@@ -425,6 +518,20 @@ public:
             input_ += smooth * (targetIn - input_);
             x = lowCut_.process(x * input_);
             x = gate_.Tick(x);
+
+            if (boost_ != 0)
+            {
+                const float dry = x;
+                boostLevel_ += fxSmooth_ * (boostLevelTarget - boostLevel_);
+                if (boostType_ == 0)
+                    x = (float)ts_.process((greennine::real)(dry * kTsVoltsIn)) * kTsUnitsOut * boostLevel_ * kTsMakeup;
+                else if (boostType_ == 1)
+                    x = (float)ds_.process((orangeds::real)(dry * kDsVoltsIn)) * boostLevel_ * kDsMakeup;
+                else if (boostType_ == 2)
+                    x = (float)dp_.process((mustarddist::real)(dry * kDpIn)) * boostLevel_ * kDpMakeup;
+                else
+                    x = (float)rat_.process((ratdist::real)(dry * kRatVoltsIn)) * boostLevel_ * kRatMakeup;
+            }
 
             // Preamp at 2x the sample rate to keep aliasing down (ToobAmp's GainStage uses 4x;
             // 2x halves the cost on the MPC). The 6th-order elliptic decimator then cuts near 8.8 kHz.
@@ -479,15 +586,56 @@ public:
             player_.process(mono_.data(), cabOut_.data(), n);
         }
 
-        // ---- output ----------------------------------------------------------
+        // High Cut: 12 dB/oct low-pass after the cabinet, before Delay / Reverb. At 20 kHz it is off.
+        if (highCutOn_)
+            for (int i = 0; i < n; ++i) cabOut_[(size_t)i] = highCut_.process(cabOut_[(size_t)i]);
+
+        // ---- post-cab FX (digital delay -> stereo plate reverb) + output ------
+        // As AMP Quad Stack's stereo pedalboard: the cabinet (mono) feeds the delay, whose repeats
+        // go to L and R; the reverb takes that stereo pair. Mix levels glide over ~10 ms.
+        const float dMixT = delayOn_ ? delayMixTarget_ : 0.0f;
+        const float rMixT = revOn_ ? revMixTarget : 0.0f;
+        // Reverb is On by default with Rev Mix 0 (dry): it only runs once Rev Mix is turned up, and stops
+        // again once Rev Mix is back at 0 and faded out. Switching Reverb Off mutes it at once.
+        if (revOn_ && !revRun_ && revMixTarget > 1.0e-6f) { reverb_.reset(); revMix_ = 0.0f; revRun_ = true; }
         for (int i = 0; i < n; ++i)
         {
+            const float x = cabOut_[(size_t)i];
+            float l = x, r = x;
+            if (delayRun_)
+            {
+                delayMix_ += fxSmooth_ * (dMixT - delayMix_);
+                float dl, dr;
+                if (delayStereo_) { stereoDelay_.process(x, dl, dr); }
+                else              { dl = dr = delay_.process(x); }
+                l += delayMix_ * dl;
+                r += delayMix_ * dr;
+            }
+            if (revRun_)
+            {
+                revMix_ += fxSmooth_ * (rMixT - revMix_);
+                float wl, wr;
+                reverb_.processStereo(l, r, wl, wr);
+                l += wl * revMix_;
+                r += wr * revMix_;
+            }
             volume_ += smooth * (targetVol - volume_);
-            const float out = cabOut_[(size_t)i] * volume_;
-            for (int ch = 0; ch < ctx.numOutputs; ++ch) ctx.outputs[ch][i] = out;
+            l *= volume_;
+            r *= volume_;
+            if (delayRun_ || revRun_)
+            {
+                if (std::fabs(l) < 1e-20f) l = 0.0f;
+                if (std::fabs(r) < 1e-20f) r = 0.0f;
+            }
+            if (ctx.numOutputs > 0) ctx.outputs[0][i] = l;
+            if (ctx.numOutputs > 1) ctx.outputs[1][i] = r;
+            for (int ch = 2; ch < ctx.numOutputs; ++ch) ctx.outputs[ch][i] = 0.5f * (l + r);
         }
         for (int ch = 0; ch < ctx.numOutputs; ++ch)
             for (int i = n; i < ctx.numFrames; ++i) ctx.outputs[ch][i] = 0.0f;
+        // Switched off and faded out: stop running the delay and clear it for the next switch-on.
+        if (delayRun_ && !delayOn_ && delayMix_ < 1.0e-4f) { delayRun_ = false; delay_.reset(); stereoDelay_.reset(); }
+        if (revRun_ && (!revOn_ || (revMixTarget <= 1.0e-6f && revMix_ <= 1.0e-4f))) { revRun_ = false; reverb_.reset(); revMix_ = 0.0f; }
     }
 
     void parameterChanged(int index, float plainValue) override
@@ -653,7 +801,102 @@ private:
             lowCut_.setCoeffs(mpc::dsp::BiquadCoeffs::highpass(sampleRate_, mpc::clamp(lowCut, 20.0f, 200.0f), 0.7071f));
             lastLowCut_ = lowCut;
         }
+
+        const float highCut = get(kHighCut);
+        if (highCut != lastHighCut_)
+        {
+            highCutOn_ = highCut < 19500.0f;
+            highCut_.setCoeffs(mpc::dsp::BiquadCoeffs::lowpass(sampleRate_, mpc::clamp(highCut, 2000.0f, 20000.0f), 0.7071f));
+            lastHighCut_ = highCut;
+        }
     }
+
+    // Guitar-level calibration for the four pedals (1.0 digital = 1.0 V).
+    // Makeup gains match all four to ~+1.5..+2.2 dB over dry at amp=0.2, Drive=5, Level=0 dB.
+    static constexpr float  kTsVoltsIn  = 1.0f;
+    static constexpr float  kTsUnitsOut = 0.5f;
+    static constexpr float  kTsMakeup   = 1.0f;
+    static constexpr float  kDsVoltsIn  = 1.0f;
+    static constexpr float  kDsMakeup   = 0.9f;
+    static constexpr double kDpIn       = 1.0 / mustarddist::c::InScale;
+    static constexpr float  kDpMakeup   = 1.0f;
+    static constexpr float  kRatVoltsIn = 1.0f;
+    static constexpr float  kRatMakeup  = 0.30f;
+
+    float updateBoost()
+    {
+        // boost_: 0 = booster Off (bypassed, no pedal runs), 1 = On. boostType_: 0 TS9, 1 DS-1, 2 Dist+, 3 RAT.
+        const int b = mpc::clamp(getInt(kBoost), 0, 1);
+        const int t = mpc::clamp(getInt(kBoostType), 0, 3);
+        if (b != boost_ || t != boostType_)
+        {
+            ts_.reset(); ds_.reset(); dp_.reset(); rat_.reset();
+        }
+        boost_ = b;
+        boostType_ = t;
+        const float drive = mpc::clamp(get(kBoostDrive), 0.0f, 10.0f) * 0.1f;
+        const float tone  = mpc::clamp(get(kBoostTone),  0.0f, 10.0f) * 0.1f;
+        if (drive != boostDrive_)
+        {
+            boostDrive_ = drive;
+            ts_.setDrive(drive); ds_.setDist(drive); dp_.setGain(drive); rat_.setDist(drive);
+        }
+        if (tone != boostTone_)
+        {
+            boostTone_ = tone;
+            ts_.setTone(tone); ds_.setTone(tone); rat_.setTone(tone);
+        }
+        const float level = dbToGain(mpc::clamp(get(kBoostLevel), -12.0f, 18.0f));
+        ts_.setVolume((double)(kTsUnitsOut * level));
+        return level;
+    }
+
+    float updateDelayReverb()
+    {
+        const bool dOn = mpc::clamp(getInt(kDelayOn), 0, 1) == 1;
+        const bool st  = mpc::clamp(getInt(kDelayStereo), 0, 1) == 1;
+        if (dOn && (!delayOn_ || st != delayStereo_))
+        {
+            if (!delayRun_) { delay_.reset(); stereoDelay_.reset(); delayMix_ = 0.0f; }
+            delay_.snap(); stereoDelay_.snap();
+        }
+        delayOn_ = dOn;
+        delayStereo_ = st;
+        if (dOn) delayRun_ = true;
+        delay_.set(get(kDelayTime), get(kDelayFb) * 0.01f, get(kDelayTone));
+        stereoDelay_.set(get(kDelayTime), get(kDelayFb) * 0.01f, get(kDelayTimeR), get(kDelayFbR) * 0.01f,
+                         get(kDelayCross) * 0.01f, get(kDelayTone));
+        delayMixTarget_ = mpc::clamp(get(kDelayMix), 0.0f, 100.0f) * 0.01f;
+
+        const bool rOn = mpc::clamp(getInt(kRevOn), 0, 1) == 1;
+        if (rOn && !revOn_) { reverb_.reset(); revMix_ = 0.0f; }
+        revOn_ = rOn;
+        if (revOn_)
+        {
+            const float tone = mpc::clamp(get(kRevTone), 0.0f, 10.0f) * 0.1f;
+            reverb_.setParams(get(kRevPre), mpc::clamp(get(kRevDecay), 0.5f, 8.0f),
+                              2000.0f * std::pow(6.0f, tone));
+        }
+        const float m = mpc::clamp(get(kRevMix), 0.0f, 10.0f) * 0.1f;
+        return std::pow(m, 2.5f);
+    }
+
+    greennine::Channel   ts_;
+    orangeds::Channel    ds_;
+    mustarddist::Channel dp_;
+    ratdist::Channel     rat_;
+    ebony::DigitalDelay  delay_;
+    ebony::StereoDelay   stereoDelay_;
+    platereverb::Reverb  reverb_;
+    int   boost_ = 0, boostType_ = 0;
+    bool  delayOn_ = false, revOn_ = false;
+    bool  delayRun_ = false, delayStereo_ = true;
+    bool  revRun_ = false;
+    float delayMix_ = 0.0f, delayMixTarget_ = 0.3f;
+    float boostDrive_ = -1.0f, boostTone_ = -1.0f;
+    float boostLevel_ = 1.0f;
+    float revMix_ = 0.0f;
+    float fxSmooth_ = 0.002f;
 
     double sampleRate_ = 44100.0;
     int    maxBlock_ = 512;
@@ -666,7 +909,9 @@ private:
     toob::NoiseGate                  gate_;
     LsNumerics::ToneStackFilter      toneStack_;
     LsNumerics::BaxandallToneStack   baxandall_;
-    mpc::dsp::Biquad lowCut_, presence_;
+    mpc::dsp::Biquad lowCut_, presence_, highCut_;
+    bool highCutOn_ = false;
+    float lastHighCut_ = -1.0f;
     std::array<mpc::dsp::Biquad, 5>  eqCab_;
 
     mpc::IrLibrary cabs_;

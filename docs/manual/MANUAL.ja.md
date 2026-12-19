@@ -25,7 +25,7 @@ MPC のプラグインの一覧とフォルダでは、アンプのプラグイ�
 
 フォルダを `VST2 Plugins` にコピーし、MPC の設定を 2 つオンにします。
 
-1. [Releases](https://github.com/veltrea/detonator/releases) から `detonator-0.9.0-mpc.zip` をダウンロードして展開します。
+1. [Releases](https://github.com/veltrea/amp-detonator/releases) から `detonator-0.9.0-mpc.zip` をダウンロードして展開します。
 2. 中にある `veltrea - VST - AMP Detonator` フォルダを、MPC のドライブの `VST2 Plugins` フォルダにコピーします。
    - ドライブは SD カード・USB メモリ・MPC の内蔵ドライブのどれでもかまいません
    - `VST2 Plugins` フォルダはドライブの最上位に置きます。無ければ作成してください
@@ -168,7 +168,7 @@ MPC が止まる、プラグインが一覧に表示されない、といった�
 Detonator は MIT ライセンスで公開しています。
 
 - Detonator: MIT ライセンス（Copyright (c) 2026 veltrea）
-- ソースコード: https://github.com/veltrea/detonator
+- ソースコード: https://github.com/veltrea/amp-detonator
 
 Detonator は、以下のオープンソースソフトウェアとデータを使って制作しています。
 
