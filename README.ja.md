@@ -1,0 +1,107 @@
+**他の言語で読む:** [English](README.md)
+
+# Detonator
+
+Akai MPC のスタンドアロン機と MPC Sample で動く、ハイゲインのギターアンプシミュレーターです。MPC 本体の Amp Sim では出しにくい、強く歪んだギターの音を作れます。
+
+ベースにしたのは Robin E. R. Davies さんの [ToobAmp](https://github.com/rerdavies/ToobAmp)（MIT ライセンス）です。Detonator では、真空管の歪み段、3 種類のトーンスタック、sag のあるパワー段、ノイズゲート、17 種類の内蔵キャビネット IR とユーザー自身の WAV 形式 IR を組み合わせ、AMP と CAB の 2 ページの画面で操作できるようにしました。
+
+MPC のプラグインの一覧とフォルダでは、アンプのプラグインをまとめて並べるために、先頭に「AMP」を付けた「AMP Detonator」（フォルダ名 `veltrea - VST - AMP Detonator`）と表示されます。
+
+- [紹介ページとマニュアル](https://veltrea.github.io/detonator/index.ja.html)
+
+## スクリーンショット
+
+![AMP ページ](docs/manual/images/01_amp.png)
+
+![CAB ページ](docs/manual/images/02_cab.png)
+
+## 動作環境
+
+- MPC OS 3.10.1 以降が必要です。あわせて外部プラグインを有効にしてください: Preferences → Enhancements (Beta) → Enable Enhancements and External Plugin Support。
+- MPC Sample では、Knob FX として使えます（ファームウェア 1.4.0 以降。MIDI Config → Dev Enhancements (Beta) → Custom Plug-In Support）。
+
+**サポート・お問い合わせについて：** Detonator は非公式のサードパーティ製プラグインであり、Akai（inMusic）および ToobAmp の作者とは関係ありません。不具合や使い方について Akai のサポートや ToobAmp の作者へ問い合わせないでください。また、プラグインの不具合で MPC が止まることもあるため、プロジェクトはこまめに保存してください。
+
+## 特長
+
+- **ハイゲインの歪み:** 真空管の歪み段を 2 段か 3 段重ねて、クランチからハイゲインのリードまで作れます。
+- **3 種類のトーンスタック:** JCM800・Bassman・Baxandall から、歪みの後ろの音色を選ぶ回路を切り替えられます。
+- **パワー段の sag:** 強く弾いたときに音が少し詰まる、真空管アンプらしい反応を出せます。
+- **内蔵 17 種類 + ユーザー IR 対応:** 内蔵の 17 種類に加えて、自分の WAV 形式のキャビネット IR も読み込めます。軽い EQ でキャビネットを再現するモードもあります。
+- **音量のそろったキャビネット:** キャビネットを切り替えたり、キャビネットを Off や EQ モードにしたりしても、音量が大きく変わらないようにそろえてあります。
+- **ノイズゲート:** ハイゲインで出やすいノイズを、アンプに入る前に抑えられます。
+
+## 画面の構成
+
+画面は 2 ページあり、画面下のボタンで切り替えます。
+
+- **AMP:** アンプヘッドの前面を模したページです。Gain・Bass・Middle・Treble・Presence・Sag・Gate のつまみが並びます。
+- **CAB:** プリアンプ設定とキャビネットを選ぶページです。PREAMP の段に Input Trim・Stages・Stack・Low Cut、CABINET の段にフォルダ表示（Cab Folder）・キャビネット表示（Cab）・前/次ボタン（Cab Step）・Cab Mode・Cab Level・Output があります。
+
+## 信号の流れ
+
+Input Trim → Low Cut → ノイズゲート → 真空管の歪み段（2 段か 3 段） → トーンスタック → パワー段（Sag） → Presence → キャビネット（IR / EQ） → Cab Level → Output
+
+中ではモノラルで処理し、左右に同じ音を出します。
+
+## パラメーター
+
+| 番号 | 名前 | 範囲 | 内容 |
+|---|---|---|---|
+| 0 | Output | −40〜+6 dB | 出力レベル |
+| 1 | Gate | Off、−80〜−30 dB | ノイズゲートのスレッショルド。いちばん下まで下げると Off になります |
+| 2 | Input Trim | −12〜+12 dB | アンプに入るレベル。上げるほど強く歪みます |
+| 3 | Gain | 0〜10 | 歪みの量 |
+| 4 | Stages | 2 Stages / 3 Stages | 歪み段の数。2 Stages は軽く、歪みも控えめです |
+| 5 | Bass | 0〜10 | トーンスタックの低音 |
+| 6 | Mid | 0〜10 | トーンスタックの中音 |
+| 7 | Treble | 0〜10 | トーンスタックの高音 |
+| 8 | Stack | JCM800 / Bassman / Baxandall | トーンスタックの回路 |
+| 9 | Presence | 0〜10 | パワー段のあとの高音（3 kHz で ±8 dB） |
+| 10 | Sag | 0〜10 | 強く弾いたときに音が詰まる感じ |
+| 11 | Cab | 内蔵 17 種類・ユーザー IR / Off | キャビネットの IR |
+| 12 | Cab Mode | IR / EQ | IR の畳み込み、または軽い EQ によるキャビネットの再現 |
+| 13 | Low Cut | 20〜200 Hz | アンプの前で低音を削ります。上げると低音が締まります |
+| 14 | Cab Level | −12〜+12 dB | キャビネットのあとの音量の微調整 |
+| 15 | Cab Folder | Built-in・My IRs・サブフォルダ・Off | キャビネットのフォルダ切り替え |
+| 16 | Cab Step | Prev / − / Next | キャビネットを 1 つ前・1 つ次へ送るボタン |
+
+内蔵の 17 種類の IR は Kristoffer Ekstrand（Adventure Kid）さんのもので、名前の末尾が「2」のものは中音と高音が比較的残り、「1」のものはより落ち着いた音になります。低音が多すぎるときは、Bass を下げる、Low Cut を上げる、Cab Mode を EQ にする、のいずれかを試してください。
+
+自分のキャビネット IR（WAV 形式、最初のチャンネルを使用、64 ビット浮動小数点は非対応）は、MPC のドライブの次のいずれかに置いてプラグインを読み込み直すと一覧に出ます。サブフォルダ（8 段まで）やファイル数無制限に対応し、選択した 1 つだけを読み込むため数が増えてもメモリと CPU 負荷は増えません。曲にはファイル名で保存されます。
+
+- `VST2 Plugins/Presets/veltrea - VST - AMP Detonator/IR/`（プラグインを更新しても残ります）
+- `VST2 Plugins/Cab IRs/`（veltrea のほかのアンププラグインと共通）
+- プラグインの `Content/IR/User/`
+
+## MPC Sample での使い方
+
+MPC Sample では、Detonator は Knob FX として使います。本体の 3 つのつまみで Gain・Treble・Output を、SHIFT を押しながら Gate・Bass・Cab を操作できます。MPC Sample にはプラグインの画面が無いため、ほかのパラメーターは初期の値のままになります。
+
+## CPU 負荷
+
+CPU の負荷を軽くしたいときは、Stages を 2 Stages にするか、Cab Mode を EQ にしてください。MPC One での CPU 負荷は、単独で測定できしだいここに載せます。
+
+## ライセンスとクレジット
+
+Detonator は MIT ライセンスで公開しています。詳しくは `LICENSE` を参照してください。
+
+- Detonator: MIT ライセンス（Copyright (c) 2026 veltrea）
+- ソースコード: https://github.com/veltrea/detonator
+
+Detonator は、以下のオープンソースソフトウェアとデータを使って制作しています。詳しくは `THIRD_PARTY_LICENSES.md` を参照してください。
+
+- [ToobAmp](https://github.com/rerdavies/ToobAmp): MIT ライセンス（Copyright (c) 2020-2023 Robin E. R. Davies）。歪み段、トーンスタック、ノイズゲート、オーバーサンプリングのフィルター
+- [FFTConvolver](https://github.com/HiFi-LoFi/FFTConvolver): MIT ライセンス（Copyright (c) 2017 HiFi-LoFi）。キャビネットの畳み込み。大浦拓哉さんの FFT を含みます
+- キャビネットの IR 17 種類: Kristoffer Ekstrand（Adventure Kid Research & Technology）さん、CC-BY-4.0
+- MPC Plugin SDK のフレームワーク: MIT ライセンス（Copyright (c) inMusic Brands）
+
+## ソース構成
+
+- `src/HiGainAmp.cpp`: MPC 用プラグイン本体
+- `src/third_party/toobamp/`: ToobAmp のソースコード
+- `src/third_party/fftconvolver/`: FFTConvolver のソースコード
+- `Content/cab/`: キャビネットの IR
+- `art/`: 画面の絵を描画するスクリプト
+- `ui.json`: 画面の配置

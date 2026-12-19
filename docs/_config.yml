@@ -1,0 +1,6 @@
+title: Detonator
+description: A high-gain guitar amp simulator plugin for Akai MPC
+brand: Detonator
+repo: veltrea/detonator
+exclude:
+  - DESIGN.md

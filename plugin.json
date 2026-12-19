@@ -1,0 +1,46 @@
+{
+  "name": "AMP Detonator",
+  "manufacturer": "veltrea",
+  "version": "0.9.0",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "Vyj0",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "Detonator",
+  "knobs": [
+    {
+      "parameter": 3,
+      "label": "Gain"
+    },
+    {
+      "parameter": 7,
+      "label": "Treble"
+    },
+    {
+      "parameter": 0,
+      "label": "Output"
+    }
+  ],
+  "shiftKnobs": [
+    {
+      "parameter": 1,
+      "label": "Gate"
+    },
+    {
+      "parameter": 5,
+      "label": "Bass"
+    },
+    {
+      "parameter": 11,
+      "label": "Cab"
+    }
+  ],
+  "file32": "VST/higain-amp-arm32.so",
+  "file64": "VST/higain-amp-arm64.so",
+  "description": "Detonator: a high-gain guitar amp simulator (tube gain stages, tone stack, power stage with sag, 17 built-in cabinet impulse responses and your own WAV IRs).",
+  "author": "veltrea",
+  "url": "",
+  "license": "MIT"
+}

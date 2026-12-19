@@ -1,0 +1,149 @@
+{
+  "kit": {
+    "theme": "mono",
+    "accent": "ffb81c14"
+  },
+  "style": {
+    "background": "ff101011",
+    "accent": "ffb81c14",
+    "text": "ff18120a",
+    "muted": "ff3a3024",
+    "display": "fff0dca0"
+  },
+  "pedalKnobImage": "knob.png",
+  "pedalKnobFrames": 127,
+  "pedalKnobSize": 120,
+  "qlinkGroups": "rows",
+  "pages": [
+    {
+      "name": "AMP",
+      "layout": "free",
+      "background": "panel.png",
+      "controls": [
+        {
+          "param": "Gain",
+          "widget": "pedalknob",
+          "x": 130,
+          "y": 330
+        },
+        {
+          "param": "Bass",
+          "widget": "pedalknob",
+          "x": 260,
+          "y": 330
+        },
+        {
+          "param": "Mid",
+          "widget": "pedalknob",
+          "x": 390,
+          "y": 330
+        },
+        {
+          "param": "Treble",
+          "widget": "pedalknob",
+          "x": 520,
+          "y": 330
+        },
+        {
+          "param": "Presence",
+          "widget": "pedalknob",
+          "x": 680,
+          "y": 330
+        },
+        {
+          "param": "Sag",
+          "widget": "pedalknob",
+          "x": 810,
+          "y": 330
+        },
+        {
+          "param": "Gate",
+          "widget": "pedalknob",
+          "x": 940,
+          "y": 330
+        },
+        "empty"
+      ]
+    },
+    {
+      "name": "CAB",
+      "layout": "free",
+      "background": "back.png",
+      "controls": [
+        {
+          "param": "Input Trim",
+          "widget": "pedalknob",
+          "x": 120,
+          "y": 92,
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Stages",
+          "widget": "switch",
+          "x": 320,
+          "y": 116
+        },
+        {
+          "param": "Stack",
+          "widget": "switch",
+          "x": 675,
+          "y": 116
+        },
+        {
+          "param": "Low Cut",
+          "widget": "pedalknob",
+          "x": 1040,
+          "y": 92
+        },
+        {
+          "param": "Cab Folder",
+          "widget": "display",
+          "hostText": true,
+          "x": 56,
+          "y": 332,
+          "w": 580,
+          "h": 84,
+          "textFit": "Folder Size"
+        },
+        {
+          "param": "Cab",
+          "widget": "display",
+          "hostText": true,
+          "x": 56,
+          "y": 462,
+          "w": 580,
+          "h": 114,
+          "textFit": "Name Size"
+        },
+        {
+          "param": "Cab Step",
+          "widget": "lever",
+          "image": "step3.png",
+          "x": 666,
+          "y": 332
+        },
+        "empty",
+        {
+          "param": "Cab Mode",
+          "widget": "switch",
+          "x": 885,
+          "y": 300
+        },
+        {
+          "param": "Cab Level",
+          "widget": "pedalknob",
+          "x": 860,
+          "y": 452,
+          "polarity": "bipolar"
+        },
+        {
+          "param": "Output",
+          "widget": "pedalknob",
+          "x": 1060,
+          "y": 452
+        },
+        "empty"
+      ]
+    }
+  ]
+}
