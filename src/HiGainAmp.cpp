@@ -385,7 +385,21 @@ public:
         out.assign(text.begin(), text.end());
     }
 
+    // A saved preset or a project was loaded. The framework sets the values but does not
+    // tell the MPC, so its screen kept the old values until the plugin was opened again
+    // (seen in Neural Capture 2026-12-21). Tell it about every parameter once everything is loaded.
     void loadExtraState(const uint8_t* data, size_t size) override
+    {
+        readExtraState(data, size);
+        for (int k = 0; k < numParams(); ++k) notifyHostParameterChanged(k);
+    }
+
+    void stateLoadedWithoutExtra() override
+    {
+        for (int k = 0; k < numParams(); ++k) notifyHostParameterChanged(k);
+    }
+
+    void readExtraState(const uint8_t* data, size_t size)
     {
         const std::string text(reinterpret_cast<const char*>(data), size);
         if (text.compare(0, 4, "cab=") != 0) return;
@@ -672,7 +686,7 @@ private:
         info.name         = "AMP Detonator";
         info.vendor       = "veltrea";
         info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
-        info.version      = 900;
+        info.version      = 901;
         info.isInstrument = false;
         info.numInputs    = 2;
         info.numOutputs   = 2;
