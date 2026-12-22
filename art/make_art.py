@@ -37,7 +37,14 @@ SWEEP = 150.0                 # degrees each side of 12 o'clock
 # AMP page: name, top left x of each knob (as in ui.json), all at KNOB_Y.
 KNOB_Y = 274                   # raised so the Stages / Stack switches fit below the knob values
 AMP_SWITCH_Y = 468
-AMP_SWITCHES = [(290, AMP_SWITCH_Y), (602, AMP_SWITCH_Y), (914, AMP_SWITCH_Y)]   # Boost, Stages, Stack (only for the preview)
+AMP_SWITCHES = []               # only for the preview
+# Boost, Stages and Stack as up/down levers, like the EQ, CAB and FX pages (2026-12-23).
+# assets/lever2.png is 64 x 130 a frame (2 positions); assets/lever3.png 64 x 150 (3 positions, made from
+# lever2.png: the middle frame shows the lever end-on). The first choice is at the top.
+# (name, position names top to bottom, x, y) as in ui.json.
+AMP_LEVERS = [("BOOST", ["OFF", "ON"], 400, 466),
+              ("STAGES", ["2 STAGES", "3 STAGES"], 660, 466),
+              ("STACK", ["JCM800", "BASSMAN", "BAXANDALL"], 960, 456)]
 # Top row: 8 knobs, GAIN..TREBLE | PRESENCE..REVERB, pitch 122, then the INPUT jack on the right.
 AMP_KNOBS = [("GAIN", 100), ("BASS", 222), ("MIDDLE", 344), ("TREBLE", 466),
              ("PRESENCE", 610), ("SAG", 732), ("GATE", 854), ("REVERB", 976)]
@@ -72,7 +79,11 @@ FX_KNOBS = [("TIME", 380, 64), ("FEEDBACK", 548, 64), ("TONE", 716, 64),
             ("TIME R", 380, 258), ("FEEDBACK R", 548, 258), ("CROSS", 716, 258),
             ("PRE-DELAY", 380, 452), ("DECAY", 548, 452), ("TONE", 716, 452),
             ("MIX", 1000, 452), ("MIX", 1000, 161)]
-FX_SWITCHES = [(64, 74), (64, 264), (64, 458)]
+FX_SWITCHES = []                 # only for the preview
+# Delay, Delay Mode and Reverb as up/down levers (assets/lever2.png), like the EQ and CAB pages (2026-12-23).
+# Up is the first choice (Off / Mono), down the second (On / Stereo). (name, up mark, down mark, x, y)
+FX_LEVERS = [("DELAY", "OFF", "ON", 170, 59), ("MODE", "MONO", "STEREO", 170, 253),
+             ("REVERB", "OFF", "ON", 170, 447)]
 FX_SECTIONS = [("STEREO DIGITAL DELAY", 64, 30), ("PLATE REVERB", 64, 424)]
 BACK_WINDOWS = [("FOLDER", (56, 332, 580, 84)), ("CABINET", (56, 462, 580, 114))]
 STEP_POS = (666, 332)
@@ -247,6 +258,16 @@ def panel():
         rocker(img, cx, ROCKER_Y, lit=(name != "POWER"))   # JCM800: STANDBY lit red, POWER black
         d = ImageDraw.Draw(img)
         centred_text(d, cx, ROCKER_Y - 28, name, font(17), INK)
+    f = font(20)
+    for name, marks, x, y in AMP_LEVERS:
+        cx, cy = x + 32, y + (65 if len(marks) == 2 else 75)
+        d.text((x - 24 - d.textlength(name, font=f), cy - 12), name, font=f, fill=INK)
+        if len(marks) == 2:      # same places as on the EQ, CAB and FX pages
+            d.text((cx + 38, cy - 50), marks[0], font=f, fill=INK)
+            d.text((cx + 38, cy + 28), marks[1], font=f, fill=INK)
+        else:                    # one mark at the middle of each third of the lever's height
+            for k, mark in enumerate(marks):
+                d.text((cx + 50, y + 25 + 50 * k - 12), mark, font=f, fill=INK)   # clear of the selection frame
     img.convert("RGB").save(os.path.join(OUT, "panel.png"))
     return img
 
@@ -359,6 +380,21 @@ def gold_page(filename, sections, knobs):
         centred_text(d, cx, y - 30, name, label, INK)
     if filename:
         img.convert("RGB").save(os.path.join(OUT, filename))
+    return img
+
+
+def fx_page():
+    """fx.png: the gold page with the lever names and their up / down marks."""
+    img = gold_page(None, FX_SECTIONS, FX_KNOBS)
+    d = ImageDraw.Draw(img)
+    f = font(20)
+    for name, up, down, x, y in FX_LEVERS:
+        cx, cy = x + LEVER_W / 2, y + LEVER_H / 2
+        tw = d.textlength(name, font=f)
+        d.text((x - 24 - tw, cy - 12), name, font=f, fill=INK)
+        d.text((cx + 38, cy - 50), up, font=f, fill=INK)
+        d.text((cx + 38, cy + 28), down, font=f, fill=INK)
+    img.convert("RGB").save(os.path.join(OUT, "fx.png"))
     return img
 
 
@@ -751,7 +787,7 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     amp, rear, step_idle = panel(), back(), steps()
     boost_imgs, sel_frames = boost_pages(), type_selector()
-    fx_img = gold_page("fx.png", FX_SECTIONS, FX_KNOBS)
+    fx_img = fx_page()
     KNOB_NOON = knob()
     preview(amp, [(x, KNOB_Y) for _n, x in AMP_KNOBS], AMP_SWITCHES, "ui-preview-amp.png")
     for i, (page, sel) in enumerate(zip(boost_imgs, sel_frames)):

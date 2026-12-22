@@ -77,7 +77,7 @@ The **AMP**, **BOOST**, **FX**, **CAB**, **EQ** and **FOOTSW** buttons at the bo
 
 ![AMP page](images/01_amp.png)
 
-The top row has the Gain, Bass, Middle, Treble, Presence, Sag, Gate and Reverb knobs. The bottom row has the booster on/off switch, Stages and Stack. The STANDBY and POWER switches at the lower left are decoration.
+The top row has the Gain, Bass, Middle, Treble, Presence, Sag, Gate and Reverb knobs. The bottom row has three up/down levers: BOOST (up Off, down On), STAGES (up 2 Stages, down 3 Stages) and STACK (up JCM800, middle Bassman, down Baxandall). Tap the place a lever should point to. The STANDBY and POWER switches at the lower left are decoration.
 
 | # | Name | Range | Default | What it does |
 |---|---|---|---|---|
@@ -119,6 +119,8 @@ All five pedals are circuit simulations of real pedals. The left of the page sho
 ![FX page](images/03_fx.png)
 
 The top section is STEREO DIGITAL DELAY and the bottom section is PLATE REVERB. Both come after the cabinet.
+
+Delay, Delay Mode and Reverb are up/down levers, as on the EQ and CAB pages. Up is Off (Mono for Delay Mode) and down is On (Stereo). Tap the upper or lower half of a lever to move it.
 
 | # | Name | Range | Default | What it does |
 |---|---|---|---|---|

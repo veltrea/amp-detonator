@@ -45,7 +45,7 @@ MPC のプラグインの一覧とフォルダでは、アンプのプラグイ�
 
 画面は 6 ページあり、画面下のボタンで切り替えます。
 
-- **AMP:** アンプヘッドの前面を模したページです。Gain・Bass・Middle・Treble・Presence・Sag・Gate・Reverb のつまみと、ブースターのオンとオフ、Stages、Stack があります。
+- **AMP:** アンプヘッドの前面を模したページです。Gain・Bass・Middle・Treble・Presence・Sag・Gate・Reverb のつまみと、ブースターのオンとオフ・Stages・Stack を切り替える上下のレバーがあります。
 - **BOOST:** アンプの前に置くペダルのページです。ペダルの種類（TS9・DS-1・Dist+・RAT・Eb）と、Drive・Tone・Level があります。画面には、選んだペダルの絵が出ます（画面では DS-1 を D3-1 と表示します）。
 - **FX:** ステレオのディレイとプレートリバーブのページです。
 - **CAB:** Input Trim・Output と、キャビネットを選ぶ欄（フォルダ・キャビネット・前と次のボタン・Cab Mode）があります。

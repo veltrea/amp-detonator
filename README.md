@@ -45,7 +45,7 @@ In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `
 
 The screen has six pages, switched with the buttons at the bottom.
 
-- **AMP:** styled after the front of an amp head: the Gain, Bass, Middle, Treble, Presence, Sag, Gate and Reverb knobs, the booster on/off switch, Stages and Stack.
+- **AMP:** styled after the front of an amp head: the Gain, Bass, Middle, Treble, Presence, Sag, Gate and Reverb knobs, and three up/down levers for the booster on/off, Stages and Stack.
 - **BOOST:** the pedal in front of the amp: the pedal type (TS9, DS-1, Dist+, RAT, Eb), Drive, Tone and Level. The screen shows a picture of the chosen pedal (DS-1 is labelled D3-1 there).
 - **FX:** the stereo delay and the plate reverb.
 - **CAB:** Input Trim and Output, and the cabinet browser (folder, cabinet, Prev/Next buttons, Cab Mode).

@@ -735,7 +735,7 @@ private:
         info.name         = "AMP Detonator";
         info.vendor       = "veltrea";
         info.uniqueId     = MPC_FOURCC(kUid[0], kUid[1], kUid[2], kUid[3]);
-        info.version      = 901;
+        info.version      = 902;
         info.isInstrument = false;
         info.numInputs    = 2;
         info.numOutputs   = 2;

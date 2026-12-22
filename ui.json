@@ -70,21 +70,24 @@
         },
         {
           "param": "Boost",
-          "widget": "switch",
-          "x": 290,
-          "y": 468
+          "widget": "lever",
+          "image": "lever2.png",
+          "x": 400,
+          "y": 466
         },
         {
           "param": "Stages",
-          "widget": "switch",
-          "x": 602,
-          "y": 468
+          "widget": "lever",
+          "image": "lever2.png",
+          "x": 660,
+          "y": 466
         },
         {
           "param": "Stack",
-          "widget": "switch",
-          "x": 914,
-          "y": 468
+          "widget": "lever",
+          "image": "lever3.png",
+          "x": 960,
+          "y": 456
         }
       ]
     },
@@ -130,9 +133,10 @@
       "controls": [
         {
           "param": "Delay",
-          "widget": "switch",
-          "x": 64,
-          "y": 74
+          "widget": "lever",
+          "image": "lever2.png",
+          "x": 170,
+          "y": 59
         },
         {
           "param": "Delay Time",
@@ -154,9 +158,10 @@
         },
         {
           "param": "Delay Mode",
-          "widget": "switch",
-          "x": 64,
-          "y": 264
+          "widget": "lever",
+          "image": "lever2.png",
+          "x": 170,
+          "y": 253
         },
         {
           "param": "Time R",
@@ -178,9 +183,10 @@
         },
         {
           "param": "Reverb",
-          "widget": "switch",
-          "x": 64,
-          "y": 458
+          "widget": "lever",
+          "image": "lever2.png",
+          "x": 170,
+          "y": 447
         },
         {
           "param": "Rev PreDelay",

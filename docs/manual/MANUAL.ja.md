@@ -77,7 +77,7 @@ Detonator を入れたインサートの欄から、Detonator の画面を開き
 
 ![AMP ページ](images/01_amp.png)
 
-上の段に Gain・Bass・Middle・Treble・Presence・Sag・Gate・Reverb のつまみが並びます。下の段に、ブースターのオンとオフ、Stages、Stack があります。左下の STANDBY と POWER のスイッチは飾りです。
+上の段に Gain・Bass・Middle・Treble・Presence・Sag・Gate・Reverb のつまみが並びます。下の段に、上下に動くレバーが 3 つあります。BOOST（上が Off、下が On）、STAGES（上が 2 Stages、下が 3 Stages）、STACK（上が JCM800、真ん中が Bassman、下が Baxandall）です。レバーを向けたい位置を押すと切り替わります。左下の STANDBY と POWER のスイッチは飾りです。
 
 | 番号 | 名前 | 範囲 | 初期値 | 内容 |
 |---|---|---|---|---|
@@ -119,6 +119,8 @@ Detonator を入れたインサートの欄から、Detonator の画面を開き
 ![FX ページ](images/03_fx.png)
 
 上の段が STEREO DIGITAL DELAY、下の段が PLATE REVERB です。どちらもキャビネットのあとにかかります。
+
+Delay・Delay Mode・Reverb は、EQ と CAB のページと同じ上下のレバーです。上が Off（Delay Mode では Mono）、下が On（Stereo）です。レバーの上半分か下半分を押すと切り替わります。
 
 | 番号 | 名前 | 範囲 | 初期値 | 内容 |
 |---|---|---|---|---|
