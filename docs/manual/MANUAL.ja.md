@@ -145,28 +145,27 @@ Reverb は最初から On ですが、Rev Mix が 0 なので、リバーブは�
 
 ![CAB ページ](images/04_cab.png)
 
-上の段に Input Trim・Output・Low Cut、下の CABINET の段にフォルダ表示（Cab Folder）・キャビネット表示（Cab）・前と次のボタン（Cab Step）・Cab Mode があります。
+上の段に Input Trim・Output、下の CABINET の段にフォルダ表示（Cab Folder）・キャビネット表示（Cab）・前と次のボタン（Cab Step）・Cab Mode があります。
 
 | 番号 | 名前 | 範囲 | 初期値 | 内容 |
 |---|---|---|---|---|
 | 2 | Input Trim | −12〜+12 dB | 0 dB | アンプに入るレベル。上げるほど強く歪みます |
 | 0 | Output | −40〜+6 dB | 0 dB | 出力レベル |
-| 13 | Low Cut | 20〜200 Hz | 80 Hz | アンプの前で低音を削ります。上げると低音が締まります |
 | 14 | Cab Folder | Built-in・My IRs・サブフォルダ・Off | Built-in | キャビネットのフォルダ切り替え |
 | 11 | Cab | 内蔵 17 種類・ユーザー IR / Off | Modern UK 2 | キャビネットの IR |
 | 15 | Cab Step | Prev / − / Next | − | キャビネットを 1 つ前・1 つ次へ送るボタン |
-| 12 | Cab Mode | IR / EQ | IR | IR の畳み込み、または軽い EQ によるキャビネットの再現 |
+| 12 | Cab Mode | IR / Emulated | IR | IR の畳み込み、または軽いフィルターによるキャビネットの再現（Emulated）。上下のレバーで、上が IR、下が EMULATED。レバーの上半分か下半分を押して切り替えます |
 
 ### EQ ページは、キャビネットのあとのグラフィック EQ です
 
 ![EQ ページ](images/05_eq.png)
 
-キャビネットのあとに置く 7 バンドのグラフィック EQ です。帯域の並びは Boss の GE-7 と同じです。EQ 専用の低音カット（EQ Low Cut）もあります。High Cut もこのページにあります。EQ を Off にしているあいだは EQ の処理を止めるので、CPU を使いません。High Cut は、EQ の On・Off に関係なく効きます。
+キャビネットのあとに置く 7 バンドのグラフィック EQ です。帯域の並びは Boss の GE-7 と同じです。低音を削る Low Cut と、高音を削る High Cut もこのページにあります。Low Cut と High Cut は EQ の一部で、EQ を On にしたときだけ効きます。EQ を Off にしているあいだは EQ の処理を止めるので、CPU を使いません。
 
 | 番号 | 名前 | 範囲 | 初期値 | 内容 |
 |---|---|---|---|---|
 | 39 | EQ | Off / On | Off | グラフィック EQ のオンとオフ |
-| 40 | EQ Low Cut | 20〜300 Hz | 20 Hz | キャビネットのあとで低音を削ります（24 dB/oct）。20 Hz では削りません |
+| 40 | Low Cut | 20〜300 Hz | 20 Hz | キャビネットのあとで低音を削ります（24 dB/oct）。20 Hz では削りません |
 | 41〜47 | 100 Hz・200 Hz・400 Hz・800 Hz・1.6 kHz・3.2 kHz・6.4 kHz | −15〜+15 dB | 0 dB | それぞれの帯域を上げ下げします |
 | 36 | High Cut | 2000〜20000 Hz | 20000 Hz | キャビネットのあとで高音を削ります（12 dB/oct）。20000 Hz では削りません |
 
@@ -189,10 +188,10 @@ Cab では、次の 17 種類のキャビネットと Off を選べます。
 Modern UK 2・Modern US 2・Modern US 3・80s UK 2・80s US 2・Vintage UK 2・Vintage US 2・Speaker 2・Speaker 1・Modern UK 1・Modern US 1・Modern US 4・80s UK 1・80s US 1・Vintage UK 1・Vintage US 1・Radio
 
 - 名前の末尾が「2」のものは中音と高音が比較的残り、「1」のものはより落ち着いた音になります
-- どのキャビネットも低音が強めです。低音が多すぎるときは、Bass を下げる、Low Cut を上げる、Cab Mode を EQ にする、のいずれかを試してください
-- 録音のときは、高音や低音が邪魔になることが多くあります。高音を削るときは EQ ページの High Cut を下げ、低音を削るときは Low Cut を上げてください
-- キャビネットを切り替えたり、Off や EQ モードにしたりしても、音量が大きく変わらないようにそろえてあります
-- Cab Mode を EQ にすると、IR を使わずに軽い EQ でキャビネットの音を再現します。CPU の負荷を抑えたいときに使えます
+- どのキャビネットも低音が強めです。低音が多すぎるときは、Bass を下げる、EQ ページで EQ を On にして Low Cut を上げる、Cab Mode を Emulated にする、のいずれかを試してください
+- 録音のときは、高音や低音が邪魔になることが多くあります。EQ ページで EQ を On にし、高音を削るときは High Cut を下げ、低音を削るときは Low Cut を上げてください
+- キャビネットを切り替えたり、Off や Emulated にしたりしても、音量が大きく変わらないようにそろえてあります
+- Cab Mode を Emulated にすると、IR を使わずに軽いフィルターでキャビネットの音を再現します。グラフィック EQ とは関係ありません。CPU の負荷を抑えたいときに使えます
 
 ### 自分のキャビネット IR を追加する
 
@@ -224,7 +223,7 @@ MPC Sample にはプラグインの画面が無いため、この 6 つ以外の
 
 ## 信号の流れ
 
-Input Trim → Low Cut → ノイズゲート → ブースター（Boost が On のとき） → 真空管の歪み段（2 段か 3 段） → トーンスタック → パワー段（Sag） → Presence → キャビネット（IR / EQ） → グラフィック EQ（EQ が On のとき） → High Cut → ディレイ → リバーブ → Output
+Input Trim → ノイズゲート → ブースター（Boost が On のとき） → 真空管の歪み段（2 段か 3 段） → トーンスタック → パワー段（Sag） → Presence → キャビネット（IR / Emulated） → グラフィック EQ（EQ が On のとき。Low Cut・7 つの帯域・High Cut） → ディレイ → リバーブ → Output
 
 キャビネットまではモノラルで処理します。左右の入力を混ぜて 1 つにします。ディレイとリバーブはステレオで、左と右に違う音を出します。ディレイとリバーブを使わないときは、左右に同じ音が出ます。
 
@@ -238,7 +237,7 @@ MPC が止まる、プラグインが一覧に表示されない、といった�
 
 ## CPU 負荷と制限事項
 
-- CPU の負荷を軽くしたいときは、Stages を 2 Stages にするか、Cab Mode を EQ にしてください
+- CPU の負荷を軽くしたいときは、Stages を 2 Stages にするか、Cab Mode を Emulated にしてください
 - ブースター・ディレイ・リバーブは、Off にすると処理を止めるので CPU を使わず、より軽く動きます。使わないときは Off にしておいてください。リバーブは Rev Mix が 0 のあいだも動きません
 - MPC One での CPU 負荷は、Detonator 単独で測定できしだいここに載せます
 - データホイールでは値を変えられません。画面のタッチか Q-Link つまみを使ってください

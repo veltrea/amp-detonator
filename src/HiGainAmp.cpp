@@ -9,15 +9,15 @@
 // Signal flow (mono up to the cabinet: the guitar is mono; L and R are averaged
 // in. The delay and the reverb make the output stereo):
 //
-//   in -> Input gain -> Low Cut (high-pass) -> Noise gate
+//   in -> Input gain -> Noise gate
 //      -> booster pedal (TS9 / DS-1 / Dist+ / RAT / Eb, when Boost is On; Eb at 2x the sample rate)
 //      -> [2x oversampled]  tight high-pass -> tube stage 1 -> filter
 //                            -> tube stage 2 -> filter -> (tube stage 3)
 //      -> tone stack (JCM800 / Bassman / Baxandall)
 //      -> power stage (soft clip with sag) -> Presence (high shelf)
-//      -> cabinet (impulse response convolution, or a light EQ model)
-//      -> graphic EQ (when on: EQ Low Cut, 7 bands as on a Boss GE-7)
-//      -> High Cut (low-pass) -> digital delay (mono or stereo)
+//      -> cabinet (impulse response convolution, or a light filter model: Cab Mode Emulated)
+//      -> graphic EQ (when on: Low Cut, 7 bands as on a Boss GE-7, High Cut)
+//      -> digital delay (mono or stereo)
 //      -> plate reverb (stereo) -> Volume
 //      -> fixed -9 dB output headroom (kOutputTrimDb) -> out L/R
 //
@@ -81,8 +81,8 @@ enum ParamIndex
     kPresence,    // high shelf after the power stage, 0..10
     kSag,         // power supply sag: compression when played hard, 0..10
     kCab,         // cabinet impulse response (or Off)
-    kCabMode,     // cabinet model: IR (convolution) or EQ (light)
-    kLowCut,      // high-pass on the input, Hz
+    kCabMode,     // cabinet model: IR (convolution) or Emulated (a light filter curve; called EQ before 2026-12-22)
+    kLowCut,      // retired 2026-12-22: was a high-pass on the input. Kept so saved indices stay; ignored
     kCabFolder,   // folder of the cabinet list: choosing one moves Cab to its first file
     kCabStep,     // Prev / - / Next: moves Cab by one and goes back to "-"
     kNameSize,    // set by the plugin: the text size in which the cabinet name fits its window
@@ -110,6 +110,7 @@ enum ParamIndex
     kDelayFbR,    // Stereo: the right delay's feedback, 0..90 %
     kDelayCross,  // Stereo: 0 % two separate delays .. 100 % ping-pong
     // High Cut after the cabinet (before Delay / Reverb): low-pass, 12 dB/oct. 20000 Hz = off.
+    // Since 2026-12-22 part of the graphic EQ: it works only while EQ is On.
     kHighCut,     // low-pass after the cabinet, Hz
     kBoostType,   // booster pedal while Boost is On: TS9 / DS-1 / Dist+ / RAT / Eb (kept when Boost is Off).
                   // Eb (added 2026-12-22) is the EP boost: Drive is its one knob, Tone its Bright switch made a knob.
@@ -332,8 +333,12 @@ public:
         addParam(mpc::floatParam ("presence", "Presence", 0.0f, 10.0f, 5.0f, "", 1));
         addParam(mpc::floatParam ("sag",      "Sag",      0.0f, 10.0f, 3.0f, "", 1));
         addParam(mpc::choiceParam("cab",      "Cab",      cabs_.labels(), 0));
-        addParam(mpc::choiceParam("cabmode",  "Cab Mode", {"IR", "EQ"}, 0));
-        addParam(mpc::logParam   ("lowcut",   "Low Cut",  20.0f, 200.0f, 80.0f, "Hz", 0));
+        addParam(mpc::choiceParam("cabmode",  "Cab Mode", {"IR", "Emulated"}, 0));
+        {   // retired 2026-12-22 (it cut lows before the amp). Kept for the saved indices; not used.
+            mpc::Param p = mpc::logParam("lowcut", "Old Low Cut", 20.0f, 200.0f, 20.0f, "Hz", 0);
+            p.automatable = false;
+            addParam(p);
+        }
         addParam(mpc::choiceParam("cabfolder", "Cab Folder", cabs_.folders(), 0));
         addParam(mpc::choiceParam("cabstep",   "Cab Step",   {"Prev", "-", "Next"}, 1));
         addParam(mpc::choiceParam("namesize",  "Name Size",  mpc::kTextSizes, 0));
@@ -361,7 +366,7 @@ public:
         addParam(mpc::boolParam  ("sw_boost",  "Sw Boost",    false));
         fsw_.addToggle(kSwBoost, kBoost);
         addParam(mpc::choiceParam("geq",       "EQ",          {"Off", "On"}, 0));
-        addParam(mpc::logParam   ("geqlowcut", "EQ Low Cut",  20.0f, 300.0f, 20.0f, "Hz", 0));
+        addParam(mpc::logParam   ("geqlowcut", "Low Cut",     20.0f, 300.0f, 20.0f, "Hz", 0));
         for (int b = 0; b < 7; ++b)
             addParam(mpc::floatParam(("band" + std::to_string(b)).c_str(), kGeqNames[b], -15.0f, 15.0f, 0.0f, "dB", 1));
 
@@ -373,10 +378,10 @@ public:
             addProgram(name, std::move(v));
         };
         program("Lead",         {{kGain, 7.0f}, {kMid, 6.0f}, {kTreble, 6.0f}, {kPresence, 6.0f}});
-        program("Rhythm",       {{kGate, -65.0f}, {kGain, 5.5f}, {kBass, 6.0f}, {kMid, 4.0f}, {kTreble, 6.0f}, {kSag, 2.0f}, {kCab, 1.0f}, {kLowCut, 90.0f}});
-        program("Tight",        {{kGate, -60.0f}, {kInput, 3.0f}, {kGain, 6.0f}, {kBass, 4.0f}, {kMid, 6.0f}, {kTreble, 7.0f}, {kPresence, 6.0f}, {kSag, 1.0f}, {kCab, 2.0f}, {kLowCut, 140.0f}});
-        program("Crunch",       {{kGate, -80.0f}, {kGain, 3.0f}, {kStages, 0.0f}, {kStack, 1.0f}, {kSag, 4.0f}, {kCab, 5.0f}, {kLowCut, 60.0f}});
-        program("Light EQ Cab", {{kCabMode, 1.0f}});
+        program("Rhythm",       {{kGate, -65.0f}, {kGain, 5.5f}, {kBass, 6.0f}, {kMid, 4.0f}, {kTreble, 6.0f}, {kSag, 2.0f}, {kCab, 1.0f}});
+        program("Tight",        {{kGate, -60.0f}, {kInput, 3.0f}, {kGain, 6.0f}, {kBass, 4.0f}, {kMid, 6.0f}, {kTreble, 7.0f}, {kPresence, 6.0f}, {kSag, 1.0f}, {kCab, 2.0f}});
+        program("Crunch",       {{kGate, -80.0f}, {kGain, 3.0f}, {kStages, 0.0f}, {kStack, 1.0f}, {kSag, 4.0f}, {kCab, 5.0f}});
+        program("Emulated Cab", {{kCabMode, 1.0f}});
         program("TS9 Boosted Lead", {
             {kGate, -65.0f}, {kGain, 6.5f}, {kBass, 4.5f}, {kMid, 6.0f}, {kTreble, 6.0f}, {kPresence, 6.0f},
             {kBoost, 1.0f}, {kBoostType, 0.0f}, {kBoostDrive, 1.5f}, {kBoostTone, 6.0f}, {kBoostLevel, 6.0f},
@@ -492,7 +497,6 @@ public:
         lastStages_ = -1;
         lastGate_ = 1.0f;
         lastPresence_ = -1.0f;
-        lastLowCut_ = -1.0f;
         lastHighCut_ = -1.0f;
         lastGeq_.fill(-1000.0f);  // force the graphic EQ's filters on the first block
         prepared_ = true;
@@ -511,7 +515,6 @@ public:
         gate_.Reset();
         toneStack_.Reset();
         baxandall_.Reset();
-        lowCut_.reset();
         highCut_.reset();
         presence_.reset();
         for (auto& b : eqCab_) b.reset();
@@ -557,7 +560,7 @@ public:
             if (ins > 1) x *= 0.5f;
 
             input_ += smooth * (targetIn - input_);
-            x = lowCut_.process(x * input_);
+            x *= input_;
             x = gate_.Tick(x);
 
             if (boost_ != 0)
@@ -635,18 +638,19 @@ public:
             player_.process(mono_.data(), cabOut_.data(), n);
         }
 
-        // Graphic EQ (Neural Capture's CAB EQ): EQ Low Cut and 7 bands. Not computed when Off.
+        // Graphic EQ (Neural Capture's CAB EQ): Low Cut, 7 bands and High Cut. Not computed when Off.
+        // High Cut is a 12 dB/oct low-pass; at 20 kHz it is off.
         if (getInt(kGeqOn) == 1)
+        {
             for (int i = 0; i < n; ++i)
             {
                 float v = cabOut_[(size_t)i];
                 for (auto& b : geq_) v = b.process(v);
                 cabOut_[(size_t)i] = v;
             }
-
-        // High Cut: 12 dB/oct low-pass after the cabinet, before Delay / Reverb. At 20 kHz it is off.
-        if (highCutOn_)
-            for (int i = 0; i < n; ++i) cabOut_[(size_t)i] = highCut_.process(cabOut_[(size_t)i]);
+            if (highCutOn_)
+                for (int i = 0; i < n; ++i) cabOut_[(size_t)i] = highCut_.process(cabOut_[(size_t)i]);
+        }
 
         // ---- post-cab FX (digital delay -> stereo plate reverb) + output ------
         // As AMP Quad Stack's stereo pedalboard: the cabinet (mono) feeds the delay, whose repeats
@@ -856,13 +860,6 @@ private:
             lastPresence_ = presence;
         }
 
-        const float lowCut = get(kLowCut);
-        if (lowCut != lastLowCut_)
-        {
-            lowCut_.setCoeffs(mpc::dsp::BiquadCoeffs::highpass(sampleRate_, mpc::clamp(lowCut, 20.0f, 200.0f), 0.7071f));
-            lastLowCut_ = lowCut;
-        }
-
         const float highCut = get(kHighCut);
         if (highCut != lastHighCut_)
         {
@@ -871,7 +868,7 @@ private:
             lastHighCut_ = highCut;
         }
 
-        // Graphic EQ: new filters when EQ Low Cut or a band changed. Low Cut is two high-passes
+        // Graphic EQ: new filters when Low Cut or a band changed. Low Cut is two high-passes
         // (Butterworth Q 0.541 and 1.307: 24 dB per octave); 20 Hz is off.
         bool geqChanged = false;
         for (int k = 0; k < 8; ++k) geqChanged |= get(kGeqLowCut + k) != lastGeq_[(size_t)k];
@@ -990,12 +987,12 @@ private:
     toob::NoiseGate                  gate_;
     LsNumerics::ToneStackFilter      toneStack_;
     LsNumerics::BaxandallToneStack   baxandall_;
-    mpc::dsp::Biquad lowCut_, presence_, highCut_;
+    mpc::dsp::Biquad presence_, highCut_;
     bool highCutOn_ = false;
     float lastHighCut_ = -1.0f;
     std::array<mpc::dsp::Biquad, 5>  eqCab_;
-    std::array<mpc::dsp::Biquad, 9>  geq_;      // the graphic EQ: 2 for EQ Low Cut, 7 bands
-    std::array<float, 8> lastGeq_{};            // EQ Low Cut and the 7 bands, as last designed
+    std::array<mpc::dsp::Biquad, 9>  geq_;      // the graphic EQ: 2 for Low Cut, 7 bands
+    std::array<float, 8> lastGeq_{};            // Low Cut and the 7 bands, as last designed
 
     mpc::IrLibrary cabs_;
     mpc::IrPlayer<fftconvolver::FFTConvolver> player_{cabs_, loadCabinet};
@@ -1010,7 +1007,7 @@ private:
     float volume_ = 1.0f, input_ = 1.0f;
 
     float lastGain_ = -1.0f, lastBass_ = -1.0f, lastMid_ = -1.0f, lastTreble_ = -1.0f;
-    float lastGate_ = 1.0f, lastPresence_ = -1.0f, lastLowCut_ = -1.0f;
+    float lastGate_ = 1.0f, lastPresence_ = -1.0f;
     int   lastStack_ = -1, lastStages_ = -1;
 };
 

@@ -2,7 +2,10 @@
 //
 //   1. EQ On with every band at 0 dB and EQ Low Cut off sounds the same as EQ Off.
 //   2. Each band at +12 dB raises the sound at its frequency by 12 dB (11 to 13 dB passes).
-//   3. EQ Low Cut at 300 Hz (24 dB per octave) lowers the sound at 100 Hz by more than 30 dB.
+//   3. Low Cut at 300 Hz (24 dB per octave) lowers the sound at 100 Hz by more than 30 dB.
+//   4. High Cut is part of the EQ (2026-12-22): at 3 kHz with EQ Off nothing changes,
+//      with EQ On the sound at 6.4 kHz falls by more than 10 dB.
+//   5. The old input Low Cut (retired 2026-12-22) does nothing, even at 200 Hz.
 //
 // The cabinet is the EQ cabinet (Cab Mode EQ) so nothing is loaded from files.
 //
@@ -71,7 +74,8 @@ double bandDb(const std::vector<float>& x, float f)
     return 10.0 * std::log10(total + 1e-30);
 }
 
-std::vector<float> render(const std::vector<float>& in, bool on, float lowCut, int band, float db)
+std::vector<float> render(const std::vector<float>& in, bool on, float lowCut, int band, float db,
+                          float highCut = 20000.0f, float oldLowCut = 20.0f)
 {
     HiGainAmp fx;
     fx.set(kCab, 1.0f);
@@ -81,6 +85,8 @@ std::vector<float> render(const std::vector<float>& in, bool on, float lowCut, i
     fx.set(kGeqOn, on ? 1.0f : 0.0f);
     fx.set(kGeqLowCut, lowCut);
     if (band >= 0) fx.set(kGeqBand0 + band, db);
+    fx.set(kHighCut, highCut);
+    fx.set(kLowCut, oldLowCut);
     fx.prepare(SR, BLOCK);
     return run(fx, in);
 }
@@ -114,7 +120,26 @@ int main()
     const double drop = bandDb(off, 100.0f) - bandDb(cut, 100.0f);
     const bool ok3 = drop > 30.0;
     fails += !ok3;
-    std::printf("EQ Low Cut 300 Hz: the sound near 100 Hz fell %.1f dB  %s\n", drop, ok3 ? "PASS" : "FAIL");
+    std::printf("Low Cut 300 Hz: the sound near 100 Hz fell %.1f dB  %s\n", drop, ok3 ? "PASS" : "FAIL");
+
+    auto same = [&](const std::vector<float>& a) {
+        float d = 0.0f;
+        for (size_t i = 0; i < off.size(); ++i) d = std::max(d, std::fabs(off[i] - a[i]));
+        return d == 0.0f;
+    };
+    const bool ok4 = same(render(in, false, 20.0f, -1, 0.0f, 3000.0f));
+    fails += !ok4;
+    std::printf("High Cut 3 kHz with EQ Off: output unchanged  %s\n", ok4 ? "PASS" : "FAIL");
+
+    const auto hc = render(in, true, 20.0f, -1, 0.0f, 3000.0f);
+    const double hdrop = bandDb(off, 6400.0f) - bandDb(hc, 6400.0f);
+    const bool ok5 = hdrop > 10.0;
+    fails += !ok5;
+    std::printf("High Cut 3 kHz with EQ On: the sound near 6.4 kHz fell %.1f dB  %s\n", hdrop, ok5 ? "PASS" : "FAIL");
+
+    const bool ok6 = same(render(in, false, 20.0f, -1, 0.0f, 20000.0f, 200.0f));
+    fails += !ok6;
+    std::printf("Old input Low Cut at 200 Hz: output unchanged  %s\n", ok6 ? "PASS" : "FAIL");
 
     std::printf("%s\n", fails ? "Result: FAIL" : "Result: PASS");
     return fails ? 1 : 0;

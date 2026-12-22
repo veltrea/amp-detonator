@@ -232,12 +232,7 @@
           "x": 330,
           "y": 92
         },
-        {
-          "param": "Low Cut",
-          "widget": "pedalknob",
-          "x": 770,
-          "y": 92
-        },
+        "empty",
         "empty",
         {
           "param": "Cab Folder",
@@ -269,9 +264,10 @@
         "empty",
         {
           "param": "Cab Mode",
-          "widget": "switch",
-          "x": 885,
-          "y": 380
+          "widget": "lever",
+          "image": "lever2.png",
+          "x": 968,
+          "y": 360
         }
       ]
     },
@@ -288,7 +284,7 @@
           "y": 250
         },
         {
-          "param": "EQ Low Cut",
+          "param": "Low Cut",
           "widget": "vfader",
           "x": 300,
           "y": 40,

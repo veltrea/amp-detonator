@@ -49,8 +49,11 @@ GRILLE_BOTTOM = 196           # grille cloth from the top tolex down to here
 PANEL_TOP = 214               # gold panel from here to the bottom tolex
 
 # CAB page: brushed gold panel with PREAMP (top) and CABINET (bottom: folder/cabinet windows + Prev/Next + mode/levels).
-BACK_KNOBS = [("INPUT TRIM", 110, 92), ("OUTPUT", 330, 92), ("LOW CUT", 770, 92)]   # HIGH CUT moved to page EQ (2026-12-22)
-BACK_SWITCHES = [(885, 380)]     # only for the preview
+BACK_KNOBS = [("INPUT TRIM", 110, 92), ("OUTPUT", 330, 92)]   # HIGH CUT moved to page EQ, LOW CUT retired (2026-12-22)
+BACK_SWITCHES = []               # only for the preview
+# Cab Mode as an up/down lever (assets/lever2.png, 64 x 130 a frame): up IR, down EMULATED (2026-12-22).
+CAB_MODE_LEVER = (968, 360)      # as in ui.json: x, y of the lever
+LEVER_W, LEVER_H = 64, 130
 BACK_SECTIONS = [("CABINET", 262)]
 
 # BOOST page: brushed gold panel. Left: a picture of the chosen booster pedal (one page picture per
@@ -314,6 +317,11 @@ def back():
         d.rounded_rectangle([x - 4, y - 4, x + w + 3, y + h + 3], 8, fill=(24, 20, 14))
         d.rounded_rectangle([x, y, x + w - 1, y + h - 1], 6, fill=GLASS)
     centred_text(d, STEP_POS[0] + STEP_W / 2, STEP_POS[1] - 28, "PREV / NEXT", label, INK)
+    lx, ly = CAB_MODE_LEVER
+    lcx, lcy = lx + LEVER_W / 2, ly + LEVER_H / 2
+    centred_text(d, lcx, STEP_POS[1] - 28, "CAB MODE", label, INK)
+    d.text((lcx + 52, lcy - 50), "IR", font=font(20), fill=INK)
+    d.text((lcx + 52, lcy + 28), "EMULATED", font=font(20), fill=INK)
     for name, x, y in BACK_KNOBS:
         cx, cy = x + KNOB / 2, y + KNOB / 2
         tick_ring(d, cx, cy, INK)

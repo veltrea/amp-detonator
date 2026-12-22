@@ -145,28 +145,27 @@ When the delay or the reverb is Off, it stops processing and uses no CPU, so Det
 
 ![CAB page](images/04_cab.png)
 
-The top row has Input Trim, Output and Low Cut. The CABINET section below has the folder display (Cab Folder), cabinet display (Cab), Prev/Next buttons (Cab Step) and Cab Mode.
+The top row has Input Trim and Output. The CABINET section below has the folder display (Cab Folder), cabinet display (Cab), Prev/Next buttons (Cab Step) and Cab Mode.
 
 | # | Name | Range | Default | What it does |
 |---|---|---|---|---|
 | 2 | Input Trim | −12 to +12 dB | 0 dB | Level into the amp; higher hits the tubes harder |
 | 0 | Output | −40 to +6 dB | 0 dB | Output level |
-| 13 | Low Cut | 20 to 200 Hz | 80 Hz | Cuts bass before the amp; raise it for a tighter low end |
 | 14 | Cab Folder | Built-in, My IRs, subfolders, Off | Built-in | Cabinet folder selector |
 | 11 | Cab | 17 built-in + user IRs / Off | Modern UK 2 | Cabinet impulse response |
 | 15 | Cab Step | Prev / − / Next | − | Steps one cabinet back or forward |
-| 12 | Cab Mode | IR / EQ | IR | Convolution, or a light EQ imitation of a cabinet |
+| 12 | Cab Mode | IR / Emulated | IR | Convolution, or a light filter imitation of a cabinet (Emulated). An up/down lever: up is IR, down is EMULATED; tap its upper or lower half |
 
 ### The EQ page is a graphic EQ after the cabinet
 
 ![EQ page](images/05_eq.png)
 
-A seven-band graphic EQ after the cabinet, with the same bands as a Boss GE-7, plus a low cut of its own. High Cut is also on this page. When EQ is Off, the EQ stops processing and uses no CPU; High Cut works whether EQ is On or Off.
+A seven-band graphic EQ after the cabinet, with the same bands as a Boss GE-7, with Low Cut and High Cut. Low Cut and High Cut are part of the EQ and work only while EQ is On. When EQ is Off, the EQ stops processing and uses no CPU.
 
 | # | Name | Range | Default | What it does |
 |---|---|---|---|---|
 | 39 | EQ | Off / On | Off | Graphic EQ on/off |
-| 40 | EQ Low Cut | 20 to 300 Hz | 20 Hz | Cuts lows after the cabinet (24 dB/oct); 20 Hz is off |
+| 40 | Low Cut | 20 to 300 Hz | 20 Hz | Cuts lows after the cabinet (24 dB/oct); 20 Hz is off |
 | 41–47 | 100 Hz, 200 Hz, 400 Hz, 800 Hz, 1.6 kHz, 3.2 kHz, 6.4 kHz | −15 to +15 dB | 0 dB | Raises or lowers each band |
 | 36 | High Cut | 2000 to 20000 Hz | 20000 Hz | Cuts highs after the cabinet (12 dB/oct); 20000 Hz is off |
 
@@ -189,10 +188,10 @@ Cab offers these 17 cabinets plus Off:
 Modern UK 2, Modern US 2, Modern US 3, 80s UK 2, 80s US 2, Vintage UK 2, Vintage US 2, Speaker 2, Speaker 1, Modern UK 1, Modern US 1, Modern US 4, 80s UK 1, 80s US 1, Vintage UK 1, Vintage US 1, Radio
 
 - Cabinets whose names end in "2" keep more mids and highs; those ending in "1" sound darker
-- All of the cabinets have a strong low end. If the low end is too big, lower Bass, raise Low Cut, or set Cab Mode to EQ
-- Highs and lows often get in the way when recording. Lower High Cut (EQ page) to cut the highs, and raise Low Cut to cut the lows
-- Switching cabinets, turning the cabinet off or using the EQ mode does not jump in volume
-- With Cab Mode set to EQ, a light EQ imitates a cabinet instead of using an impulse response. Use it to save CPU
+- All of the cabinets have a strong low end. If the low end is too big, lower Bass, turn EQ On and raise Low Cut (EQ page), or set Cab Mode to Emulated
+- Highs and lows often get in the way when recording. On the EQ page, turn EQ On, then lower High Cut to cut the highs and raise Low Cut to cut the lows
+- Switching cabinets, turning the cabinet off or using Emulated does not jump in volume
+- With Cab Mode set to Emulated, a light filter imitates a cabinet instead of using an impulse response. It has nothing to do with the graphic EQ. Use it to save CPU
 
 ### Adding your own cabinet IRs
 
@@ -224,7 +223,7 @@ The MPC Sample has no plugin screen, so the other parameters stay at their initi
 
 ## Signal flow
 
-Input Trim → Low Cut → noise gate → booster (when Boost is On) → tube gain stages (2 or 3) → tone stack → power stage (sag) → Presence → cabinet (IR / EQ) → graphic EQ (when EQ is On) → High Cut → delay → reverb → Output
+Input Trim → noise gate → booster (when Boost is On) → tube gain stages (2 or 3) → tone stack → power stage (sag) → Presence → cabinet (IR / Emulated) → graphic EQ (when EQ is On: Low Cut, seven bands, High Cut) → delay → reverb → Output
 
 Everything up to the cabinet is processed in mono: left and right inputs are mixed together. The delay and the reverb are stereo and send different sounds to left and right. Without them, the same sound goes to both outputs.
 
@@ -238,7 +237,7 @@ If a folder with an earlier name, "HiGain Amp" or "AMP HiGain" (for example `vel
 
 ## CPU usage and limitations
 
-- To reduce CPU load, set Stages to 2 Stages or Cab Mode to EQ
+- To reduce CPU load, set Stages to 2 Stages or Cab Mode to Emulated
 - The booster, delay and reverb stop processing and use no CPU when they are Off, so Detonator runs lighter. Leave them Off when you do not need them. The reverb also does not run while Rev Mix is 0
 - CPU figures measured on an MPC One with Detonator alone will be added here once available
 - The data wheel cannot change values; use touch or the Q-Link knobs

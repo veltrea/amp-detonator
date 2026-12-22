@@ -6,7 +6,7 @@ A high-gain guitar amp simulator for Akai MPC standalone hardware and the MPC Sa
 
 It is built on Robin E. R. Davies's [ToobAmp](https://github.com/rerdavies/ToobAmp) (MIT license). Detonator uses ToobAmp's tube gain stages, tone stacks (JCM800, Bassman and Baxandall), noise gate and 17 built-in cabinet impulse responses, paired with a power stage with sag and your own WAV IR loading.
 
-On top of the amp it has a booster in front of the amp (five types: TS9, DS-1, Dist+, RAT and Eb, a clean boost after the EP Booster) and a stereo delay and plate reverb after the cabinet. The screen has six pages: AMP, BOOST, FX, CAB, EQ and FOOTSW.
+On top of the amp it has a booster in front of the amp (five types: TS9, DS-1, Dist+, RAT and Eb, a clean boost after the EP Booster) and, after the cabinet, a seven-band graphic EQ with Low Cut and High Cut, a stereo delay and a plate reverb. The screen has six pages: AMP, BOOST, FX, CAB, EQ and FOOTSW.
 
 In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `veltrea - VST - AMP Detonator`), so the amp plugins stay grouped together.
 
@@ -34,12 +34,12 @@ In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `
 - **High-gain distortion:** two or three tube stages in a row, from crunch to high-gain lead.
 - **Three tone stacks:** switch between the JCM800, Bassman and Baxandall circuits included in ToobAmp.
 - **Power stage sag:** the slight squash of a tube amp when you play hard.
-- **17 built-in cabinets plus user IRs:** load your own WAV cabinet impulse responses alongside the 17 built-in cabinets, or switch to a light EQ cabinet mode.
-- **Matched cabinet levels:** switching cabinets, turning the cabinet off or using the EQ mode does not jump in volume.
+- **17 built-in cabinets plus user IRs:** load your own WAV cabinet impulse responses alongside the 17 built-in cabinets, or switch to a light emulated cabinet (Cab Mode Emulated).
+- **Matched cabinet levels:** switching cabinets, turning the cabinet off or using Emulated does not jump in volume.
 - **Noise gate:** keeps down the noise that comes with high gain, before the signal reaches the amp.
 - **Five boosters:** put one circuit-simulated pedal in front of the amp: TS9, DS-1, Dist+, RAT or Eb. Eb is a clean boost after the EP Booster: Drive is its one knob (about +4 to +16 dB), and Tone replaces its Bright switch (0 = Bright off, 10 = Bright on).
 - **Stereo delay and plate reverb:** after the cabinet. The delay can use different left and right times, or ping-pong.
-- **High Cut:** cuts highs after the cabinet. With Low Cut, it removes the highs and lows that often get in the way when recording.
+- **Graphic EQ:** a seven-band graphic EQ with Low Cut and High Cut after the cabinet, to remove the highs and lows that often get in the way when recording. It works only while EQ is On.
 
 ## Screen
 
@@ -48,13 +48,13 @@ The screen has six pages, switched with the buttons at the bottom.
 - **AMP:** styled after the front of an amp head: the Gain, Bass, Middle, Treble, Presence, Sag, Gate and Reverb knobs, the booster on/off switch, Stages and Stack.
 - **BOOST:** the pedal in front of the amp: the pedal type (TS9, DS-1, Dist+, RAT, Eb), Drive, Tone and Level. The screen shows a picture of the chosen pedal (DS-1 is labelled D3-1 there).
 - **FX:** the stereo delay and the plate reverb.
-- **CAB:** Input Trim, Output and Low Cut, and the cabinet browser (folder, cabinet, Prev/Next buttons, Cab Mode).
-- **EQ:** a graphic EQ after the cabinet: the EQ on/off switch, EQ Low Cut, seven bands (100 Hz to 6.4 kHz, as on a Boss GE-7) and High Cut.
+- **CAB:** Input Trim and Output, and the cabinet browser (folder, cabinet, Prev/Next buttons, Cab Mode).
+- **EQ:** a graphic EQ after the cabinet: the EQ on/off switch, Low Cut, seven bands (100 Hz to 6.4 kHz, as on a Boss GE-7) and High Cut.
 - **FOOTSW:** the Sw Boost switch for a MIDI footswitch (see below).
 
 ## Signal flow
 
-Input Trim → Low Cut → noise gate → booster (when Boost is On) → tube gain stages (2 or 3) → tone stack → power stage (sag) → Presence → cabinet (IR / EQ) → graphic EQ (when EQ is On) → High Cut → delay → reverb → Output
+Input Trim → noise gate → booster (when Boost is On) → tube gain stages (2 or 3) → tone stack → power stage (sag) → Presence → cabinet (IR / Emulated) → graphic EQ (when EQ is On: Low Cut, seven bands, High Cut) → delay → reverb → Output
 
 Everything up to the cabinet is processed in mono. The delay and the reverb are stereo.
 
@@ -62,7 +62,7 @@ Everything up to the cabinet is processed in mono. The delay and the reverb are 
 
 The number, range and default of every parameter are in the per-page tables of the [manual](docs/manual/MANUAL.md).
 
-The 17 built-in impulse responses are by Kristoffer Ekstrand (Adventure Kid). Cabinets whose names end in "2" keep more mids and highs; those ending in "1" sound darker. If the low end is too big, lower Bass, raise Low Cut, or set Cab Mode to EQ.
+The 17 built-in impulse responses are by Kristoffer Ekstrand (Adventure Kid). Cabinets whose names end in "2" keep more mids and highs; those ending in "1" sound darker. If the low end is too big, lower Bass, turn EQ On and raise Low Cut, or set Cab Mode to Emulated.
 
 To add your own cabinet IRs (WAV, any sample rate, first channel used; 64-bit float WAV is not supported), place them in any of these folders on your MPC drive and reload the plugin. Subfolders up to 8 levels deep are scanned with no file limit, only the active IR is loaded into memory, and projects remember cabinets by filename.
 
@@ -96,7 +96,7 @@ On the MPC Sample, Detonator runs as Knob FX. The three knobs control Gain, Treb
 
 ## CPU load
 
-To reduce CPU load, set Stages to 2 Stages or Cab Mode to EQ, and turn the booster, delay and reverb Off when you do not need them. CPU figures measured on an MPC One with Detonator alone will be added here once available.
+To reduce CPU load, set Stages to 2 Stages or Cab Mode to Emulated, and turn the booster, delay and reverb Off when you do not need them. CPU figures measured on an MPC One with Detonator alone will be added here once available.
 
 ## License and credits
 

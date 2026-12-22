@@ -1,6 +1,6 @@
 """Page EQ (2026-12-22): the graphic EQ after the cabinet, as on Neural Capture's CAB EQ page.
 
-Writes assets/eq.png and assets/back.png (back.png lost its HIGH CUT scale: High Cut moved to page EQ).
+Writes assets/eq.png and assets/back.png (back.png lost its HIGH CUT and LOW CUT scales: High Cut moved to page EQ, the input Low Cut was retired).
 The faders and their names come from the UI kit; this picture gives the page its gold panel and
 the lever its name and OFF / ON marks. The lever itself is assets/lever2.png (from Neural Capture).
 """
