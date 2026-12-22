@@ -227,6 +227,13 @@ Input Trim → noise gate → booster (when Boost is On) → tube gain stages (2
 
 Everything up to the cabinet is processed in mono: left and right inputs are mixed together. The delay and the reverb are stereo and send different sounds to left and right. Without them, the same sound goes to both outputs.
 
+## Projects saved with an earlier version sound slightly different
+
+Projects saved with a version before the EQ page was added open with the same settings, but two things sound different:
+
+- The Low Cut on the CAB page, which cut lows before the amp (80 Hz by default), has been removed. The low end is a little bigger than before. To cut lows, turn EQ On on the EQ page and raise Low Cut there; it cuts after the cabinet
+- High Cut is now part of the graphic EQ and works only while EQ is On. If you lowered High Cut in a saved project, turn EQ On on the EQ page to get the same highs as before
+
 ## Uninstalling
 
 Delete `veltrea - VST - AMP Detonator` inside `VST2 Plugins`. Projects that used Detonator still open, but Detonator no longer affects the sound.
