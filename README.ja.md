@@ -6,7 +6,7 @@ Akai MPC のスタンドアロン機と MPC Sample で動く、ハイゲイン�
 
 Robin E. R. Davies さんの [ToobAmp](https://github.com/rerdavies/ToobAmp)（MIT ライセンス）をベースにしています。ToobAmp に含まれる真空管の歪み段・トーンスタック（JCM800 / Bassman / Baxandall）・ノイズゲート・17 種類の内蔵キャビネット IR を使い、パワー段の sag やユーザー自身の WAV 形式 IR 読み込みと合わせています。
 
-さらに、アンプの前に置くブースター（TS9・DS-1・Dist+・RAT の 4 種類）と、キャビネットのあとに置くステレオのディレイとプレートリバーブを入れました。画面は AMP・BOOST・FX・CAB の 4 ページです。
+さらに、アンプの前に置くブースター（TS9・DS-1・Dist+・RAT・Eb の 5 種類。Eb は EP ブースターを元にしたクリーンブースターです）と、キャビネットのあとに置くステレオのディレイとプレートリバーブを入れました。画面は AMP・BOOST・FX・CAB・EQ・FOOTSW の 6 ページです。
 
 MPC のプラグインの一覧とフォルダでは、アンプのプラグインをまとめて並べるために、先頭に「AMP」を付けた「AMP Detonator」（フォルダ名 `veltrea - VST - AMP Detonator`）と表示されます。
 
@@ -37,22 +37,24 @@ MPC のプラグインの一覧とフォルダでは、アンプのプラグイ�
 - **内蔵 17 種類 + ユーザー IR 対応:** 内蔵の 17 種類に加えて、自分の WAV 形式のキャビネット IR も読み込めます。軽い EQ でキャビネットを再現するモードもあります。
 - **音量のそろったキャビネット:** キャビネットを切り替えたり、キャビネットを Off や EQ モードにしたりしても、音量が大きく変わらないようにそろえてあります。
 - **ノイズゲート:** ハイゲインで出やすいノイズを、アンプに入る前に抑えられます。
-- **4 種類のブースター:** TS9・DS-1・Dist+・RAT の回路をシミュレーションしたペダルを、アンプの前に 1 台つなげます。
+- **5 種類のブースター:** TS9・DS-1・Dist+・RAT・Eb の回路をシミュレーションしたペダルを、アンプの前に 1 台つなげます。Eb は EP ブースターを元にしたクリーンブースターです。Drive は本物の 1 つだけのつまみに当たり、音を約 +4 dB から +16 dB まで大きくします。Tone は本物の Bright スイッチをつまみにしたもので、0 が Bright を切った音、10 が入れた音です。
 - **ステレオのディレイとプレートリバーブ:** キャビネットのあとにかかります。ディレイは左と右で別の時間にでき、ピンポンにもできます。
 - **High Cut:** キャビネットのあとで高音を削れます。Low Cut と合わせて、録音のときに邪魔になることが多い高音と低音を削るために付けました。
 
 ## 画面の構成
 
-画面は 4 ページあり、画面下のボタンで切り替えます。
+画面は 6 ページあり、画面下のボタンで切り替えます。
 
 - **AMP:** アンプヘッドの前面を模したページです。Gain・Bass・Middle・Treble・Presence・Sag・Gate・Reverb のつまみと、ブースターのオンとオフ、Stages、Stack があります。
-- **BOOST:** アンプの前に置くペダルのページです。ペダルの種類（TS9・DS-1・Dist+・RAT）と、Drive・Tone・Level があります。
+- **BOOST:** アンプの前に置くペダルのページです。ペダルの種類（TS9・DS-1・Dist+・RAT・Eb）と、Drive・Tone・Level があります。画面には、選んだペダルの絵が出ます（画面では DS-1 を D3-1 と表示します）。
 - **FX:** ステレオのディレイとプレートリバーブのページです。
-- **CAB:** Input Trim・Output・Low Cut・High Cut と、キャビネットを選ぶ欄（フォルダ・キャビネット・前と次のボタン・Cab Mode）があります。
+- **CAB:** Input Trim・Output・Low Cut と、キャビネットを選ぶ欄（フォルダ・キャビネット・前と次のボタン・Cab Mode）があります。
+- **EQ:** キャビネットのあとに置くグラフィック EQ のページです。EQ のオンとオフ、EQ Low Cut、7 つの帯域（100 Hz から 6.4 kHz。Boss の GE-7 と同じ並び）、High Cut があります。
+- **FOOTSW:** MIDI のフットスイッチで使う Sw Boost のスイッチがあります（下の節を読んでください）。
 
 ## 信号の流れ
 
-Input Trim → Low Cut → ノイズゲート → ブースター（Boost が On のとき） → 真空管の歪み段（2 段か 3 段） → トーンスタック → パワー段（Sag） → Presence → キャビネット（IR / EQ） → High Cut → ディレイ → リバーブ → Output
+Input Trim → Low Cut → ノイズゲート → ブースター（Boost が On のとき） → 真空管の歪み段（2 段か 3 段） → トーンスタック → パワー段（Sag） → Presence → キャビネット（IR / EQ） → グラフィック EQ（EQ が On のとき） → High Cut → ディレイ → リバーブ → Output
 
 キャビネットまではモノラルで処理します。ディレイとリバーブはステレオです。
 
@@ -68,6 +70,24 @@ Input Trim → Low Cut → ノイズゲート → ブースター（Boost が On
 - `VST2 Plugins/Cab IRs/`（veltrea のほかのアンププラグインと共通）
 - プラグインの `Content/IR/User/`
 
+## MIDI のフットスイッチでブースターをオンとオフにする
+
+MPC のエフェクトには MIDI が届きません。そのため、プラグインが自分でコントロールチェンジ（CC）を受け取ることはできません。
+MPC の MIDI Learn を使うと、コントローラーから来た CC をプラグインのパラメーターに結び付けられます。
+そのためのスイッチを FOOTSW のページに置いています。
+
+おすすめの CC 番号は次のとおりです。102 から 119 は MIDI の規格で用途が決まっていない番号です。veltrea のプラグインはどれも同じ番号を使います。
+
+| スイッチ | 働き | おすすめの CC |
+|----------|------|---------------|
+| Sw Boost | ブースターのオンとオフを切り替える | 108 |
+
+値が 64 以上のとき、スイッチが押されたことになります。押したあと、スイッチは自分でオフに戻ります。64 より小さい値では何も起きません。
+フットスイッチは、押したときに 127、離したときに 0 を送る形（モーメンタリー）にしてください。
+押すたびに 127 と 0 を交互に送る形（ラッチ）では、2 回に 1 回しか働きません。ラッチのスイッチは、Sw Boost ではなく Boost そのものに結び付けることもできます。
+
+本物のフットスイッチの CC を、MPC の MIDI Learn でこのプラグインに結び付ける操作は、まだ確かめていません。
+
 ## MPC Sample での使い方
 
 MPC Sample では、Detonator は Knob FX として使います。本体の 3 つのつまみで Gain・Treble・Output を、SHIFT を押しながら Gate・Bass・Cab を操作できます。MPC Sample にはプラグインの画面が無いため、ほかのパラメーターは初期の値のままになります。ブースター・ディレイ・リバーブはかかりません。
@@ -82,7 +102,7 @@ Detonator は MIT ライセンスで公開しています。詳しくは `LICENS
 
 - Detonator: MIT ライセンス（Copyright (c) 2026 veltrea）
 - ソースコード: https://github.com/veltrea/amp-detonator
-- ブースターの 4 種類のペダル、ディレイ、リバーブは、veltrea のほかのプラグイン（Green Nine・Orange DS・Mustard Dist・Acid Line・AMP Quad Stack・Obsidian Stack）から写したものです。どれも MIT ライセンスです
+- ブースターの 5 種類のペダル、ディレイ、リバーブは、veltrea のほかのプラグイン（Green Nine・Orange DS・Mustard Dist・Acid Line・AMP Quad Stack・Obsidian Stack・AMP Brown Hot Rod）から写したものです。どれも MIT ライセンスです
 
 Detonator は、以下のオープンソースソフトウェアとデータを使って制作しています。詳しくは `THIRD_PARTY_LICENSES.md` を参照してください。
 
@@ -91,14 +111,14 @@ Detonator は、以下のオープンソースソフトウェアとデータを�
 - キャビネットの IR 17 種類: Kristoffer Ekstrand（Adventure Kid Research & Technology）さん、CC-BY-4.0
 - MPC Plugin SDK のフレームワーク: MIT ライセンス（Copyright (c) inMusic Brands）
 
-「JCM800」「Marshall」「Bassman」「Fender」「Tube Screamer」「TS9」「Ibanez」「BOSS」「DS-1」「MXR」「Distortion+」「RAT」「ProCo」は、それぞれの持ち主の商標です。元になった回路の種類を示すためにだけ使っています。Detonator は、これらの会社とは関係がありません。
+「JCM800」「Marshall」「Bassman」「Fender」「Tube Screamer」「TS9」「Ibanez」「BOSS」「DS-1」「MXR」「Distortion+」「RAT」「ProCo」「Xotic」「EP Booster」「Echoplex」は、それぞれの持ち主の商標です。元になった回路の種類を示すためにだけ使っています。Detonator は、これらの会社とは関係がありません。
 
 ## ソース構成
 
 - `src/HiGainAmp.cpp`: MPC 用プラグイン本体
 - `src/third_party/toobamp/`: ToobAmp のソースコード
 - `src/third_party/fftconvolver/`: FFTConvolver のソースコード
-- `src/TubeScreamer.h`・`src/DS1.h`・`src/DistPlus.h`・`src/RatDSP.h`: ブースターのペダル
+- `src/TubeScreamer.h`・`src/DS1.h`・`src/DistPlus.h`・`src/RatDSP.h`・`src/EpBoost.h`: ブースターのペダル
 - `src/StereoDelay.h`・`src/PlateReverb.h`: ディレイとリバーブ
 - `Content/cab/`: キャビネットの IR
 - `art/`: 画面の絵を描画するスクリプト

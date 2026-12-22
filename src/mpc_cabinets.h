@@ -221,6 +221,10 @@ public:
     // Which item to play. Any thread; loading starts once the choice has rested for about 20 ms.
     void request(int index) { wanted_.store(index, std::memory_order_relaxed); }
 
+    // Any thread. Reads the chosen item again (for example, after the plugin changed how it reads
+    // a file). The player's thread loads it within about 20 ms and fades over to it.
+    void reload() { std::lock_guard<std::mutex> lk(build_); built_ = -1; }
+
     // Not while process() runs. Loads the wanted cabinet before it returns.
     // irGain: after a cabinet. dryGain: after Off, or a file that cannot be read.
     void prepare(double sampleRate, int maxBlock, float irGain, float dryGain)

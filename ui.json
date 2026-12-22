@@ -92,29 +92,32 @@
       "name": "BOOST",
       "layout": "free",
       "background": "boost.png",
+      "backgroundFrames": 5,
+      "backgroundParam": "Boost Type",
       "controls": [
         {
           "param": "Boost Type",
-          "widget": "switch",
-          "x": 110,
-          "y": 286
+          "widget": "lever",
+          "image": "boosttype.png",
+          "x": 444,
+          "y": 160
         },
         {
           "param": "Boost Drive",
           "widget": "pedalknob",
-          "x": 470,
+          "x": 690,
           "y": 280
         },
         {
           "param": "Boost Tone",
           "widget": "pedalknob",
-          "x": 730,
+          "x": 870,
           "y": 280
         },
         {
           "param": "Boost Level",
           "widget": "pedalknob",
-          "x": 990,
+          "x": 1050,
           "y": 280,
           "polarity": "bipolar"
         }
@@ -235,12 +238,7 @@
           "x": 770,
           "y": 92
         },
-        {
-          "param": "High Cut",
-          "widget": "pedalknob",
-          "x": 990,
-          "y": 92
-        },
+        "empty",
         {
           "param": "Cab Folder",
           "widget": "display",
@@ -275,6 +273,97 @@
           "x": 885,
           "y": 380
         }
+      ]
+    },
+    {
+      "name": "EQ",
+      "layout": "free",
+      "background": "eq.png",
+      "controls": [
+        {
+          "param": "EQ",
+          "widget": "lever",
+          "image": "lever2.png",
+          "x": 120,
+          "y": 250
+        },
+        {
+          "param": "EQ Low Cut",
+          "widget": "vfader",
+          "x": 300,
+          "y": 40,
+          "w": 96
+        },
+        {
+          "param": "100 Hz",
+          "widget": "vfader",
+          "x": 404,
+          "y": 40,
+          "w": 96
+        },
+        {
+          "param": "200 Hz",
+          "widget": "vfader",
+          "x": 508,
+          "y": 40,
+          "w": 96
+        },
+        {
+          "param": "400 Hz",
+          "widget": "vfader",
+          "x": 624,
+          "y": 40,
+          "w": 96
+        },
+        {
+          "param": "800 Hz",
+          "widget": "vfader",
+          "x": 728,
+          "y": 40,
+          "w": 96
+        },
+        {
+          "param": "1.6 kHz",
+          "widget": "vfader",
+          "x": 832,
+          "y": 40,
+          "w": 96
+        },
+        {
+          "param": "3.2 kHz",
+          "widget": "vfader",
+          "x": 936,
+          "y": 40,
+          "w": 96
+        },
+        {
+          "param": "6.4 kHz",
+          "widget": "vfader",
+          "x": 1052,
+          "y": 40,
+          "w": 96
+        },
+        {
+          "param": "High Cut",
+          "widget": "vfader",
+          "x": 1156,
+          "y": 40,
+          "w": 96
+        },
+        "empty",
+        "empty"
+      ]
+    },
+    {
+      "name": "FOOTSW",
+      "controls": [
+        {
+          "param": "Sw Boost",
+          "widget": "switch"
+        },
+        "empty",
+        "empty",
+        "empty"
       ]
     }
   ]

@@ -5,6 +5,12 @@
                             dark grille cloth at the top with the name "Detonator" as a white raised script
                             straight on the cloth (no maker's logo, no name plate), a white piping line, and a brushed gold control panel with black printing:
                             an INPUT jack on the left, seven knob names, and a red pilot lamp on the right.
+    boost.png   1280 x 628 per picture, 4 pictures  the BOOST page, one picture per Boost Type (TS9, DS-1,
+                            Dist+, RAT): brushed gold panel with that booster pedal drawn on the left (body colour,
+                            knobs, LED, footswitch, placed as in product photos;
+                            no maker's names, logos or printed scales) and the DRIVE / TONE / LEVEL scales.
+    boosttype.png 190 x 380 per frame, 5 frames  the Boost Type selector: five buttons, the chosen one lit.
+    eq.png      1280 x 628  the EQ page (art/eq_art.py): brushed gold panel with the EQ lever's OFF / ON marks.
     back.png    1280 x 628  the CAB page: brushed gold panel matching the front, with PREAMP and CABINET
                             sections, dark glass folder/cabinet windows, and knob scales.
     step3.png   120 x 244 per frame, 3 frames  Prev / Next push buttons for stepping through cabinets.
@@ -43,14 +49,20 @@ GRILLE_BOTTOM = 196           # grille cloth from the top tolex down to here
 PANEL_TOP = 214               # gold panel from here to the bottom tolex
 
 # CAB page: brushed gold panel with PREAMP (top) and CABINET (bottom: folder/cabinet windows + Prev/Next + mode/levels).
-BACK_KNOBS = [("INPUT TRIM", 110, 92), ("OUTPUT", 330, 92), ("LOW CUT", 770, 92), ("HIGH CUT", 990, 92)]
+BACK_KNOBS = [("INPUT TRIM", 110, 92), ("OUTPUT", 330, 92), ("LOW CUT", 770, 92)]   # HIGH CUT moved to page EQ (2026-12-22)
 BACK_SWITCHES = [(885, 380)]     # only for the preview
 BACK_SECTIONS = [("CABINET", 262)]
 
-# BOOST page: brushed gold panel with one row: pedal type selector, DRIVE, TONE, LEVEL.
-BOOST_KNOBS = [("DRIVE", 470, 280), ("TONE", 730, 280), ("LEVEL", 990, 280)]
-BOOST_SWITCHES = [(110, 286)]   # Boost Type (only for the preview)
+# BOOST page: brushed gold panel. Left: a picture of the chosen booster pedal (one page picture per
+# Boost Type, stacked into boost.png). Middle: the Boost Type selector (a lever widget with five buttons,
+# boosttype.png). Right: DRIVE, TONE, LEVEL.
+BOOST_KNOBS = [("DRIVE", 690, 280), ("TONE", 870, 280), ("LEVEL", 1050, 280)]
+BOOST_SWITCHES = []
 BOOST_SECTIONS = [("PRE-AMP BOOSTER", 32)]
+BOOST_TYPES = ["TS9", "DS-1", "Dist+", "RAT", "Eb"]      # same order as the "Boost Type" choices in src/HiGainAmp.cpp
+PEDAL_CENTRE = (226, 344)                          # centre of the pedal picture
+SEL_POS = (444, 160)                               # top left of the Boost Type selector (ui.json)
+SEL_W, SEL_BTN = 190, 76                           # selector width, height of each of its five buttons
 
 # FX page: brushed gold panel with BBD DELAY (top) and PLATE REVERB (bottom).
 FX_KNOBS = [("TIME", 380, 64), ("FEEDBACK", 548, 64), ("TONE", 716, 64),
@@ -337,8 +349,279 @@ def gold_page(filename, sections, knobs):
         cx, cy = x + KNOB / 2, y + KNOB / 2
         tick_ring(d, cx, cy, INK)
         centred_text(d, cx, y - 30, name, label, INK)
-    img.convert("RGB").save(os.path.join(OUT, filename))
+    if filename:
+        img.convert("RGB").save(os.path.join(OUT, filename))
     return img
+
+
+# --------------------------------------------------------------------------------------------
+# The booster pedals on the BOOST page. Body colour, knobs, LED and footswitch only: no maker's
+# names, logos or printed graphics (they are trademarks), so those areas stay plain body colour.
+# --------------------------------------------------------------------------------------------
+PX = 2          # drawn at twice the size, then reduced, for smooth edges
+
+
+def pedal_knob(d, cx, cy, r, cap=(20, 20, 21), line=(236, 234, 228)):
+    d.ellipse([cx - r - 3 * PX, cy - r + 1 * PX, cx + r + 3 * PX, cy + r + 6 * PX], fill=(0, 0, 0, 110))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(8, 8, 9), outline=(70, 70, 74), width=2 * PX)
+    d.ellipse([cx - r * 0.72, cy - r * 0.72, cx + r * 0.72, cy + r * 0.72], fill=cap)
+    d.line([(cx, cy - r * 0.95), (cx, cy - r * 0.35)], fill=line, width=3 * PX)
+
+
+def pedal_led(d, cx, cy, r=6 * PX):
+    d.ellipse([cx - r - 2 * PX, cy - r - 2 * PX, cx + r + 2 * PX, cy + r + 2 * PX], fill=(40, 40, 42))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 52, 40))
+    d.ellipse([cx - r * 0.4, cy - r * 0.6, cx + r * 0.1, cy - r * 0.1], fill=(255, 190, 180))
+
+
+def stomp(d, cx, cy, r):
+    """Round metal footswitch."""
+    d.ellipse([cx - r * 1.5, cy - r * 1.5, cx + r * 1.5, cy + r * 1.5], fill=(150, 150, 154), outline=(60, 60, 62), width=2 * PX)
+    d.ellipse([cx - r * 1.15, cy - r * 1.15, cx + r * 1.15, cy + r * 1.15], fill=(110, 110, 114))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(206, 206, 210), outline=(90, 90, 94), width=2 * PX)
+    d.ellipse([cx - r * 0.7, cy - r * 0.8, cx + r * 0.1, cy - r * 0.1], fill=(236, 236, 240))
+
+
+def side_jacks(d, x0, x1, y, ys=None):
+    """Silver jack nuts sticking out on both sides of the box (ys: left and right heights, when they differ)."""
+    for x, y in zip((x0 - 10 * PX, x1), ys or (y, y)):
+        d.rounded_rectangle([x, y - 12 * PX, x + 10 * PX, y + 12 * PX], 2 * PX, fill=(150, 150, 156), outline=(80, 80, 84), width=PX)
+        d.line([(x + 2 * PX, y - 8 * PX), (x + 8 * PX, y - 8 * PX)], fill=(210, 210, 216), width=2 * PX)
+
+
+def body(d, w, h, colour, radius=10):
+    d.rounded_rectangle([0, 0, w - 1, h - 1], radius * PX, fill=tuple(max(0, c - 60) for c in colour))
+    d.rounded_rectangle([3 * PX, 2 * PX, w - 1 - 3 * PX, h - 1 - 5 * PX], (radius - 2) * PX, fill=colour)
+    d.line([(radius * PX, 4 * PX), (w - radius * PX, 4 * PX)], fill=tuple(min(255, c + 50) for c in colour), width=2 * PX)
+
+
+def silver_knob(d, cx, cy, r):
+    """Black skirt with a silver metal cap and a black line (TS9 and DS-1, as in product photos)."""
+    pedal_knob(d, cx, cy, r, cap=(196, 196, 200), line=(20, 20, 22))
+
+
+def small_stomp(d, cx, cy, r):
+    """Small round silver push-button footswitch (Dist+ and RAT, as in product photos)."""
+    d.ellipse([cx - r * 1.45, cy - r * 1.45, cx + r * 1.45, cy + r * 1.45], fill=(70, 70, 74))
+    d.ellipse([cx - r * 1.25, cy - r * 1.25, cx + r * 1.25, cy + r * 1.25], fill=(170, 170, 176))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(214, 214, 220), outline=(110, 110, 116), width=2 * PX)
+    d.ellipse([cx - r * 0.6, cy - r * 0.7, cx + r * 0.1, cy - r * 0.1], fill=(244, 244, 248))
+
+
+
+def pfont(name, size):
+    """Lettering on the pedal pictures, in faces close to the ones on the real pedals:
+    'helv' / 'helvb' Helvetica (TS9, DS-1, Dist+ labels), 'narrowb' Arial Narrow Bold (RAT labels),
+    'black' Arial Black (MOUSE, POSS), 'slab' Rockwell Bold (Ibanes), 'brush' Brush Script (Eb), 'futura' Futura (Distortion on the D3-1)."""
+    faces = {"helv": ("/System/Library/Fonts/Helvetica.ttc", 0), "helvb": ("/System/Library/Fonts/Helvetica.ttc", 1),
+             "narrowb": ("/System/Library/Fonts/Supplemental/Arial Narrow Bold.ttf", 0),
+             "black": ("/System/Library/Fonts/Supplemental/Arial Black.ttf", 0),
+             "slab": ("/System/Library/Fonts/Supplemental/Rockwell.ttc", 2),
+             "brush": ("/System/Library/Fonts/Supplemental/Brush Script.ttf", 0),
+             "futura": ("/System/Library/Fonts/Supplemental/Futura.ttc", 0)}
+    path, index = faces[name]
+    try:
+        return ImageFont.truetype(path, size, index=index)
+    except OSError:
+        return font(size)
+
+def pedal(kind):
+    """One pedal seen from above, on a transparent background, at display size.
+    Shapes, colours and the places of the knobs, LED and footswitch follow product photos (checked
+    2026-12-22). Printed names, logos and scales are left out (trademarks)."""
+    if kind == "TS9":        # light green, knobs Drive / Level high and Tone lower in the middle,
+                             # black switch housing with a silver plate above a silver ribbed pedal
+        w, h = 236 * PX, 400 * PX
+        img = Image.new("RGBA", (w + 20 * PX, h + 20 * PX), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        body(d, w, h, (78, 192, 70))
+        silver_knob(d, 60 * PX, 54 * PX, 28 * PX)
+        silver_knob(d, w - 62 * PX, 54 * PX, 28 * PX)
+        silver_knob(d, w / 2, 100 * PX, 25 * PX)
+        f, ink = pfont("helv", 12 * PX), (24, 50, 24)
+        d.text((60 * PX, 92 * PX), "DRIVE", font=f, fill=ink, anchor="mt")
+        d.text((w - 62 * PX, 92 * PX), "LEVEL", font=f, fill=ink, anchor="mt")
+        d.text((w / 2, 72 * PX), "TONE", font=f, fill=ink, anchor="mb")
+        pedal_led(d, w / 2, 24 * PX, r=5 * PX)
+        # black housing almost as wide as the box, a tall light silver plate above, the pedal below
+        d.rounded_rectangle([18 * PX, 168 * PX, w - 18 * PX, h - 22 * PX], 10 * PX, fill=(20, 20, 22))
+        d.rectangle([30 * PX, 180 * PX, w - 30 * PX, 250 * PX], fill=(224, 228, 238))
+        d.line([(30 * PX, 181 * PX), (w - 30 * PX, 181 * PX)], fill=(246, 248, 252), width=2 * PX)
+        # blue letters "Ibanes" on the plate (our own name, not the product's logo)
+        d.text((w / 2, 208 * PX), "Ibanes", font=pfont("slab", 30 * PX), fill=(30, 150, 235), anchor="mm")
+        d.text((w / 2, 234 * PX), "Valve Screamer", font=pfont("helv", 14 * PX), fill=(70, 72, 82), anchor="mm")
+        d.rounded_rectangle([30 * PX, 264 * PX, w - 30 * PX, h - 36 * PX], 4 * PX, fill=(212, 205, 199))
+        # broad horizontal bands, as the bent sheet of the pedal catches the light
+        for y0, y1, c in ((268, 282, (226, 220, 215)), (300, 328, (236, 233, 230)), (344, 356, (198, 191, 186))):
+            d.rectangle([32 * PX, y0 * PX, w - 32 * PX, y1 * PX], fill=c)
+    elif kind == "DS-1":     # orange, knobs Tone / Dist high and Level lower in the middle, LED at the top,
+                             # black rubber pad on the lower part
+        w, h = 234 * PX, 410 * PX
+        img = Image.new("RGBA", (w + 20 * PX, h + 20 * PX), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        body(d, w, h, (246, 122, 32))
+        # knobs close together at the top: Tone left, Dist right, Level lower between them
+        silver_knob(d, 60 * PX, 46 * PX, 25 * PX)
+        silver_knob(d, w - 60 * PX, 46 * PX, 25 * PX)
+        silver_knob(d, w / 2, 94 * PX, 21 * PX)
+        f = pfont("helvb", 13 * PX)
+        d.text((60 * PX, 86 * PX), "TONE", font=f, fill=(20, 20, 20), anchor="mt")
+        d.text((w - 60 * PX, 86 * PX), "DIST", font=f, fill=(20, 20, 20), anchor="mt")
+        d.text((w / 2, 70 * PX), "LEVEL", font=f, fill=(20, 20, 20), anchor="mb")
+        pedal_led(d, w / 2, 16 * PX, r=4 * PX)
+        # jack arrows and the name, between the knobs and the pad (as on the real pedal; our own
+        # model name "D3-1", not the product's)
+        f = pfont("helvb", 12 * PX)
+        def arrow(x, y):   # a left-pointing arrow, drawn (the font has no arrow)
+            d.line([(x + 3 * PX, y), (x + 14 * PX, y)], fill=(20, 20, 20), width=2 * PX)
+            d.polygon([(x, y), (x + 6 * PX, y - 5 * PX), (x + 6 * PX, y + 5 * PX)], fill=(20, 20, 20))
+        arrow(18 * PX, 140 * PX)
+        d.text((36 * PX, 140 * PX), "OUTPUT", font=f, fill=(20, 20, 20), anchor="lm")
+        arrow(w - 32 * PX, 140 * PX)
+        d.text((w - 38 * PX, 140 * PX), "INPUT", font=f, fill=(20, 20, 20), anchor="rm")
+        d.text((w / 2, 184 * PX), "Distortion", font=pfont("futura", 34 * PX), fill=(20, 20, 20), anchor="mm")
+        d.text((w - 36 * PX, 214 * PX), "D3-1", font=pfont("helvb", 14 * PX), fill=(20, 20, 20), anchor="rm")
+        # large black rubber pad on the lower part, a small screw sticking out below the box
+        d.rounded_rectangle([22 * PX, 236 * PX, w - 22 * PX, h - 30 * PX], 10 * PX, fill=(30, 30, 32))
+        d.rounded_rectangle([30 * PX, 244 * PX, w - 30 * PX, h - 40 * PX], 8 * PX, fill=(42, 42, 45))
+        d.rectangle([w / 2 - 9 * PX, h - 4 * PX, w / 2 + 9 * PX, h + 10 * PX], fill=(36, 36, 38))
+        # name moulded into the rubber: dark frame and letters "POSS" (our own name, not the product's logo)
+        lx0, ly0, lx1, ly1 = 52 * PX, 256 * PX, w - 52 * PX, 292 * PX
+        d.rounded_rectangle([lx0, ly0, lx1, ly1], 6 * PX, outline=(66, 66, 70), width=3 * PX)
+        d.text(((lx0 + lx1) / 2, (ly0 + ly1) / 2), "POSS", font=pfont("black", 26 * PX), fill=(66, 66, 70), anchor="mm")
+    elif kind == "Dist+":    # yellow, small box, two large knobs high, name plate, LED and small silver push button
+                             # one below the other in the middle
+        w, h = 206 * PX, 356 * PX
+        img = Image.new("RGBA", (w + 20 * PX, h + 20 * PX), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        body(d, w, h, (250, 212, 24), radius=8)
+        pedal_knob(d, 62 * PX, 58 * PX, 34 * PX)
+        pedal_knob(d, w - 62 * PX, 58 * PX, 34 * PX)
+        f = pfont("helv", 12 * PX)
+        d.text((62 * PX, 100 * PX), "OUTPUT", font=f, fill=(20, 20, 20), anchor="mt")
+        d.text((w - 62 * PX, 100 * PX), "DISTORTION", font=f, fill=(20, 20, 20), anchor="mt")
+        # name plate: black rounded frame and black letters "NXR" (our own name, not the product's logo)
+        px0, py0, px1, py1 = 58 * PX, 140 * PX, w - 58 * PX, 182 * PX
+        d.rounded_rectangle([px0, py0, px1, py1], 8 * PX, outline=(20, 20, 20), width=3 * PX)
+        d.text(((px0 + px1) / 2, (py0 + py1) / 2), "NXR", font=pfont("helvb", 30 * PX), fill=(20, 20, 20), anchor="mm")
+        pedal_led(d, w / 2, 214 * PX, r=6 * PX)          # LED in the middle, above the footswitch
+        small_stomp(d, w / 2, 262 * PX, 15 * PX)
+        d.text((w / 2, 314 * PX), "Distortion ++", font=pfont("helv", 26 * PX), fill=(20, 20, 20), anchor="mm")
+    elif kind == "Eb":       # EP boost: narrow mini box, black face in a silver bevelled frame, clear
+                             # ribbed knob high up, LED below it, script name, small footswitch at the bottom
+        w, h = 142 * PX, 360 * PX
+        img = Image.new("RGBA", (w + 20 * PX, h + 20 * PX), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        body(d, w, h, (176, 176, 180), radius=8)                        # silver bevel
+        d.rounded_rectangle([9 * PX, 9 * PX, w - 9 * PX, h - 12 * PX], 5 * PX, fill=(26, 26, 28))
+        # power jack mark at the top: + - (o) -
+        f = pfont("helv", 10 * PX)
+        cy = 24 * PX
+        d.text((w / 2 - 30 * PX, cy), "+", font=f, fill=(200, 200, 204), anchor="mm")
+        d.line([(w / 2 - 24 * PX, cy), (w / 2 - 8 * PX, cy)], fill=(200, 200, 204), width=PX)
+        d.ellipse([w / 2 - 7 * PX, cy - 6 * PX, w / 2 + 7 * PX, cy + 6 * PX], outline=(200, 200, 204), width=PX)
+        d.ellipse([w / 2 - 2 * PX, cy - 2 * PX, w / 2 + 2 * PX, cy + 2 * PX], fill=(200, 200, 204))
+        d.line([(w / 2 + 8 * PX, cy), (w / 2 + 24 * PX, cy)], fill=(200, 200, 204), width=PX)
+        d.text((w / 2 + 30 * PX, cy - PX), "-", font=f, fill=(200, 200, 204), anchor="mm")
+        # clear knob with white ribs and a white line
+        kx, ky, r = w / 2, 84 * PX, 33 * PX
+        d.ellipse([kx - r - 2 * PX, ky - r + 2 * PX, kx + r + 4 * PX, ky + r + 6 * PX], fill=(0, 0, 0, 150))
+        d.ellipse([kx - r, ky - r, kx + r, ky + r], fill=(84, 88, 94), outline=(230, 232, 236), width=2 * PX)
+        d.ellipse([kx - r * 0.78, ky - r * 0.78, kx + r * 0.78, ky + r * 0.78], fill=(58, 60, 66))
+        for k in range(-3, 4):
+            x = kx + k * r * 0.2
+            half = (r * r - (x - kx) ** 2) ** 0.5 * 0.82
+            d.line([(x, ky - half), (x, ky + half)], fill=(236, 238, 242), width=2 * PX)
+        d.line([(kx, ky + 4 * PX), (kx - 6 * PX, ky + r * 0.75)], fill=(250, 250, 252), width=3 * PX)
+        pedal_led(d, w / 2, 138 * PX, r=4 * PX)
+        # script name in silver: "Eb" and "-booster" (our own name, not the product's logo)
+        silver = (196, 198, 204)
+        d.text((w / 2, 186 * PX), "Eb", font=pfont("brush", 58 * PX), fill=silver, anchor="mm")
+        d.text((w / 2 + 2 * PX, 228 * PX), "-booster", font=pfont("brush", 30 * PX), fill=silver, anchor="mm")
+        f = pfont("helv", 9 * PX)
+        d.text((w - 20 * PX, 172 * PX), "IN", font=f, fill=silver, anchor="mm")
+        d.text((22 * PX, 236 * PX), "OUT", font=f, fill=silver, anchor="mm")
+        stomp(d, w / 2, 314 * PX, 16 * PX)
+    else:                    # RAT: black, almost square, three knobs in a row a third of the way down,
+                             # LED in the middle, small silver push button low in the middle
+        w, h = 290 * PX, 356 * PX
+        img = Image.new("RGBA", (w + 20 * PX, h + 20 * PX), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        body(d, w, h, (44, 44, 46), radius=6)
+        d.rectangle([4 * PX, h - 16 * PX, w - 4 * PX, h - 6 * PX], fill=(24, 24, 26))   # base plate lip
+        f = pfont("narrowb", 14 * PX)                     # labels in white boxes along the top
+        for x, name in ((60, "DISTORTION"), (145, "FILTER"), (230, "VOLUME")):
+            d.rectangle([(x - 42) * PX, 22 * PX, (x + 42) * PX, 46 * PX], outline=(230, 230, 230), width=2 * PX)
+            d.text((x * PX, 34 * PX), name, font=f, fill=(236, 236, 236), anchor="mm")
+        for x in (60, 145, 230):                                                          # large knurled knobs
+            pedal_knob(d, x * PX, 104 * PX, 33 * PX, cap=(22, 22, 24))
+        # name plate: white frame and white letters "MOUSE" (our own name, not the product's logo);
+        # the red LED is a small triangle inside the O, as the original puts it inside a letter
+        px0, py0, px1, py1 = 50 * PX, 150 * PX, w - 50 * PX, 198 * PX
+        d.rectangle([px0, py0, px1, py1], fill=(30, 30, 32), outline=(236, 236, 236), width=3 * PX)
+        f = pfont("black", 36 * PX)
+        tw = d.textlength("MOUSE", font=f)
+        tx, ty = (px0 + px1 - tw) / 2, (py0 + py1) / 2
+        d.text((tx, ty), "MOUSE", font=f, fill=(236, 236, 236), anchor="lm")
+        ox = tx + d.textlength("M", font=f) + d.textlength("O", font=f) / 2
+        d.polygon([(ox, ty - 7 * PX), (ox - 6 * PX, ty + 5 * PX), (ox + 6 * PX, ty + 5 * PX)], fill=(255, 52, 40))
+        small_stomp(d, w / 2, 280 * PX, 15 * PX)
+    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([6 * PX, 10 * PX, w + 6 * PX, h + 10 * PX], 12 * PX, fill=(0, 0, 0, 120))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(6 * PX))
+    shadow.alpha_composite(img)
+    # a margin on both sides, so the jacks are not cut off at the edge of the picture
+    m = 12 * PX
+    out = Image.new("RGBA", (shadow.width + 2 * m, shadow.height), (0, 0, 0, 0))
+    if kind == "Eb":    # IN on the right, higher; OUT on the left, lower (as in product photos)
+        side_jacks(ImageDraw.Draw(out), m, m + w, 0, ys=(236 * PX, 172 * PX))
+    elif kind != "RAT":   # the RAT's jacks do not stick out past the box seen from above
+        side_jacks(ImageDraw.Draw(out), m, m + w, {"TS9": 180, "DS-1": 160, "Dist+": 160}.get(kind, 130) * PX)
+    out.alpha_composite(shadow, (m, 0))
+    shadow = out
+    return shadow.resize((shadow.width // PX, shadow.height // PX), Image.LANCZOS)
+
+
+def boost_pages():
+    """boost.png: five 1280 x 628 pictures, one under the other, one per Boost Type."""
+    strip = Image.new("RGB", (W, H * len(BOOST_TYPES)))
+    pages = []
+    label = font(19)
+    for i, kind in enumerate(BOOST_TYPES):
+        page = gold_page(None, BOOST_SECTIONS, BOOST_KNOBS)
+        p = pedal(kind)
+        page.alpha_composite(p, (int(PEDAL_CENTRE[0] - p.width / 2), int(PEDAL_CENTRE[1] - p.height / 2)))
+        d = ImageDraw.Draw(page)
+        centred_text(d, SEL_POS[0] + SEL_W / 2, SEL_POS[1] - 30, "BOOSTER", label, INK)
+        strip.paste(page.convert("RGB"), (0, i * H))
+        pages.append(page)
+    strip.save(os.path.join(OUT, "boost.png"), optimize=True)
+    return pages
+
+
+def type_selector():
+    """boosttype.png: the Boost Type lever, one frame per type, five buttons each; the chosen one is lit."""
+    fh = SEL_BTN * len(BOOST_TYPES)
+    strip = Image.new("RGBA", (SEL_W, fh * len(BOOST_TYPES)), (0, 0, 0, 0))
+    f = font(24)
+    frames = []
+    for sel in range(len(BOOST_TYPES)):
+        fr = Image.new("RGBA", (SEL_W, fh), (0, 0, 0, 0))
+        d = ImageDraw.Draw(fr)
+        for k, name in enumerate(BOOST_TYPES):
+            y0, y1 = k * SEL_BTN + 5, (k + 1) * SEL_BTN - 5
+            lit = k == sel
+            d.rounded_rectangle([2, y0, SEL_W - 3, y1], 10, fill=(8, 8, 8, 255))
+            d.rounded_rectangle([6, y0 + 4, SEL_W - 7, y1 - 4], 8, fill=LIT_FACE if lit else (34, 34, 36, 255))
+            cy = (y0 + y1) / 2
+            d.ellipse([22, cy - 7, 36, cy + 7], fill=(255, 60, 44, 255) if lit else (70, 24, 20, 255))
+            name = {"DS-1": "D3-1", "RAT": "MOUSE"}.get(name, name)   # the buttons show our own names
+            tw = d.textlength(name, font=f)
+            d.text(((SEL_W + 30) / 2 - tw / 2, cy - 15), name, font=f, fill=LIT if lit else (210, 200, 176, 255))
+        strip.paste(fr, (0, sel * fh))
+        frames.append(fr)
+    strip.save(os.path.join(OUT, "boosttype.png"), optimize=True)
+    return frames
 
 
 def steps():
@@ -459,11 +742,14 @@ def preview(page, knobs, switches, name):
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     amp, rear, step_idle = panel(), back(), steps()
-    boost_img = gold_page("boost.png", BOOST_SECTIONS, BOOST_KNOBS)
+    boost_imgs, sel_frames = boost_pages(), type_selector()
     fx_img = gold_page("fx.png", FX_SECTIONS, FX_KNOBS)
     KNOB_NOON = knob()
     preview(amp, [(x, KNOB_Y) for _n, x in AMP_KNOBS], AMP_SWITCHES, "ui-preview-amp.png")
-    preview(boost_img, [(x, y) for _n, x, y in BOOST_KNOBS], BOOST_SWITCHES, "ui-preview-boost.png")
+    for i, (page, sel) in enumerate(zip(boost_imgs, sel_frames)):
+        page = page.copy()
+        page.alpha_composite(sel, SEL_POS)
+        preview(page, [(x, y) for _n, x, y in BOOST_KNOBS], BOOST_SWITCHES, "ui-preview-boost-%d.png" % i)
     rear_prev = rear.copy()
     rear_prev.alpha_composite(step_idle, STEP_POS)
     preview(rear_prev, [(x, y) for _n, x, y in BACK_KNOBS], BACK_SWITCHES, "ui-preview-cab.png")

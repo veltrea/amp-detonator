@@ -8,7 +8,7 @@ Detonator is an effect plugin for Akai MPC standalone hardware and the MPC Sampl
 
 It is built on Robin E. R. Davies's [ToobAmp](https://github.com/rerdavies/ToobAmp) (MIT license). Detonator uses ToobAmp's tube gain stages, tone stacks (JCM800, Bassman and Baxandall), noise gate and 17 built-in cabinet impulse responses, paired with a power stage with sag and your own WAV IR loading.
 
-On top of the amp it has a booster in front of the amp (four types: TS9, DS-1, Dist+ and RAT) and a stereo delay and plate reverb after the cabinet. The screen has four pages: AMP, BOOST, FX and CAB.
+On top of the amp it has a booster in front of the amp (five types: TS9, DS-1, Dist+, RAT and Eb) and a stereo delay and plate reverb after the cabinet. The screen has six pages: AMP, BOOST, FX, CAB, EQ and FOOTSW.
 
 In the MPC's plugin list and folder name it appears as "AMP Detonator" (folder `veltrea - VST - AMP Detonator`), so the amp plugins stay grouped together.
 
@@ -69,7 +69,7 @@ To process a guitar plugged into the MPC directly, put it in the inserts of an a
 
 Open the Detonator screen from the insert slot that holds Detonator.
 
-The **AMP**, **BOOST**, **FX** and **CAB** buttons at the bottom of the screen switch between the four pages.
+The **AMP**, **BOOST**, **FX**, **CAB**, **EQ** and **FOOTSW** buttons at the bottom of the screen switch between the six pages.
 
 ## Screen layout and parameters
 
@@ -101,17 +101,18 @@ This page puts one drive pedal between the guitar and the amp, to push the amp h
 
 | # | Name | Range | Default | What it does |
 |---|---|---|---|---|
-| 37 | Boost Type | TS9 / DS-1 / Dist+ / RAT | TS9 | Pedal type |
+| 37 | Boost Type | TS9 / DS-1 / Dist+ / RAT / Eb | TS9 | Pedal type |
 | 19 | Boost Drive | 0 to 10 | 2.0 | Pedal drive |
-| 20 | Boost Tone | 0 to 10 | 5.0 | Pedal tone; 10 is brightest. Dist+ has no tone control, so it does nothing there |
+| 20 | Boost Tone | 0 to 10 | 5.0 | Pedal tone; 10 is brightest. Dist+ has no tone control, so it does nothing there. On Eb it replaces the Bright switch |
 | 21 | Boost Level | −12 to +18 dB | +6 dB | Level from the pedal into the amp; higher drives the amp harder |
 
-All four pedals are circuit simulations of the real pedals.
+All five pedals are circuit simulations of real pedals. The left of the page shows a picture of the chosen pedal. The buttons show DS-1 as D3-1 and RAT as MOUSE.
 
 - **TS9:** an overdrive with a mid hump
 - **DS-1:** a hard, bright distortion
 - **Dist+:** a simple distortion with no tone control
 - **RAT:** a thick, rough distortion
+- **Eb:** a clean boost after the EP Booster. Drive is its one knob (about +4 to +16 dB); Tone 0 is its Bright switch off and 10 is on
 
 ### The FX page holds the delay and the reverb
 
@@ -144,18 +145,42 @@ When the delay or the reverb is Off, it stops processing and uses no CPU, so Det
 
 ![CAB page](images/04_cab.png)
 
-The top row has Input Trim, Output, Low Cut and High Cut. The CABINET section below has the folder display (Cab Folder), cabinet display (Cab), Prev/Next buttons (Cab Step) and Cab Mode.
+The top row has Input Trim, Output and Low Cut. The CABINET section below has the folder display (Cab Folder), cabinet display (Cab), Prev/Next buttons (Cab Step) and Cab Mode.
 
 | # | Name | Range | Default | What it does |
 |---|---|---|---|---|
 | 2 | Input Trim | −12 to +12 dB | 0 dB | Level into the amp; higher hits the tubes harder |
 | 0 | Output | −40 to +6 dB | 0 dB | Output level |
 | 13 | Low Cut | 20 to 200 Hz | 80 Hz | Cuts bass before the amp; raise it for a tighter low end |
-| 36 | High Cut | 2000 to 20000 Hz | 20000 Hz | Cuts highs after the cabinet (12 dB/oct); 20000 Hz is off |
 | 14 | Cab Folder | Built-in, My IRs, subfolders, Off | Built-in | Cabinet folder selector |
 | 11 | Cab | 17 built-in + user IRs / Off | Modern UK 2 | Cabinet impulse response |
 | 15 | Cab Step | Prev / − / Next | − | Steps one cabinet back or forward |
 | 12 | Cab Mode | IR / EQ | IR | Convolution, or a light EQ imitation of a cabinet |
+
+### The EQ page is a graphic EQ after the cabinet
+
+![EQ page](images/05_eq.png)
+
+A seven-band graphic EQ after the cabinet, with the same bands as a Boss GE-7, plus a low cut of its own. High Cut is also on this page. When EQ is Off, the EQ stops processing and uses no CPU; High Cut works whether EQ is On or Off.
+
+| # | Name | Range | Default | What it does |
+|---|---|---|---|---|
+| 39 | EQ | Off / On | Off | Graphic EQ on/off |
+| 40 | EQ Low Cut | 20 to 300 Hz | 20 Hz | Cuts lows after the cabinet (24 dB/oct); 20 Hz is off |
+| 41–47 | 100 Hz, 200 Hz, 400 Hz, 800 Hz, 1.6 kHz, 3.2 kHz, 6.4 kHz | −15 to +15 dB | 0 dB | Raises or lowers each band |
+| 36 | High Cut | 2000 to 20000 Hz | 20000 Hz | Cuts highs after the cabinet (12 dB/oct); 20000 Hz is off |
+
+### The FOOTSW page turns Boost on and off from a MIDI footswitch
+
+![FOOTSW page](images/06_footsw.png)
+
+Effects on the MPC receive no MIDI, so the plugin cannot listen to a CC itself. The MPC's MIDI Learn can link a CC from your controller to Sw Boost on this page (suggested CC 108).
+
+| # | Name | Range | Default | What it does |
+|---|---|---|---|---|
+| 38 | Sw Boost | Off / On | Off | A value of 64 or more flips Boost; the switch then turns itself off |
+
+Use momentary footswitches (127 on press, 0 on release). A latching footswitch works only on every second press; it can instead be linked directly to Boost. Linking a real footswitch with the MPC's MIDI Learn is not yet checked.
 
 ## Cabinets
 
@@ -165,7 +190,7 @@ Modern UK 2, Modern US 2, Modern US 3, 80s UK 2, 80s US 2, Vintage UK 2, Vintage
 
 - Cabinets whose names end in "2" keep more mids and highs; those ending in "1" sound darker
 - All of the cabinets have a strong low end. If the low end is too big, lower Bass, raise Low Cut, or set Cab Mode to EQ
-- Highs and lows often get in the way when recording. Lower High Cut to cut the highs, and raise Low Cut to cut the lows
+- Highs and lows often get in the way when recording. Lower High Cut (EQ page) to cut the highs, and raise Low Cut to cut the lows
 - Switching cabinets, turning the cabinet off or using the EQ mode does not jump in volume
 - With Cab Mode set to EQ, a light EQ imitates a cabinet instead of using an impulse response. Use it to save CPU
 
@@ -199,7 +224,7 @@ The MPC Sample has no plugin screen, so the other parameters stay at their initi
 
 ## Signal flow
 
-Input Trim → Low Cut → noise gate → booster (when Boost is On) → tube gain stages (2 or 3) → tone stack → power stage (sag) → Presence → cabinet (IR / EQ) → High Cut → delay → reverb → Output
+Input Trim → Low Cut → noise gate → booster (when Boost is On) → tube gain stages (2 or 3) → tone stack → power stage (sag) → Presence → cabinet (IR / EQ) → graphic EQ (when EQ is On) → High Cut → delay → reverb → Output
 
 Everything up to the cabinet is processed in mono: left and right inputs are mixed together. The delay and the reverb are stereo and send different sounds to left and right. Without them, the same sound goes to both outputs.
 
@@ -224,7 +249,7 @@ Detonator is released under the MIT license.
 
 - Detonator: MIT license (Copyright (c) 2026 veltrea)
 - Source code: https://github.com/veltrea/amp-detonator
-- The four booster pedals, the delay and the reverb are copied from other veltrea plugins (Green Nine, Orange DS, Mustard Dist, Acid Line, AMP Quad Stack and Obsidian Stack), all under the MIT license
+- The five booster pedals, the delay and the reverb are copied from other veltrea plugins (Green Nine, Orange DS, Mustard Dist, Acid Line, AMP Quad Stack, Obsidian Stack and AMP Brown Hot Rod), all under the MIT license
 
 Detonator uses the following open-source software and data.
 
@@ -233,4 +258,4 @@ Detonator uses the following open-source software and data.
 - 17 cabinet impulse responses: Kristoffer Ekstrand (Adventure Kid Research & Technology), [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
 - MPC Plugin SDK framework: MIT license (Copyright (c) inMusic Brands)
 
-"JCM800", "Marshall", "Bassman", "Fender", "Tube Screamer", "TS9", "Ibanez", "BOSS", "DS-1", "MXR", "Distortion+", "RAT" and "ProCo" are trademarks of their respective owners. They are used only to name the circuits these models are based on. Detonator is not affiliated with these companies.
+"JCM800", "Marshall", "Bassman", "Fender", "Tube Screamer", "TS9", "Ibanez", "BOSS", "DS-1", "MXR", "Distortion+", "RAT", "ProCo", "Xotic", "EP Booster" and "Echoplex" are trademarks of their respective owners. They are used only to name the circuits these models are based on. Detonator is not affiliated with these companies.

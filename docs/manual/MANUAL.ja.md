@@ -8,7 +8,7 @@ Detonator は、Akai MPC スタンドアロン機と MPC Sample で動くエフ�
 
 Robin E. R. Davies さんの [ToobAmp](https://github.com/rerdavies/ToobAmp)（MIT ライセンス）をベースにしています。ToobAmp に含まれる真空管の歪み段・トーンスタック（JCM800 / Bassman / Baxandall）・ノイズゲート・17 種類の内蔵キャビネット IR を使い、パワー段の sag、ユーザー自身の WAV 形式 IR 読み込みと合わせています。
 
-さらに、アンプの前に置くブースター（TS9・DS-1・Dist+・RAT の 4 種類）と、キャビネットのあとに置くステレオのディレイとプレートリバーブを入れました。画面は AMP・BOOST・FX・CAB の 4 ページです。
+さらに、アンプの前に置くブースター（TS9・DS-1・Dist+・RAT・Eb の 5 種類）と、キャビネットのあとに置くステレオのディレイとプレートリバーブを入れました。画面は AMP・BOOST・FX・CAB・EQ・FOOTSW の 6 ページです。
 
 MPC のプラグインの一覧とフォルダでは、アンプのプラグインをまとめて並べるために、先頭に「AMP」を付けた「AMP Detonator」（フォルダ名 `veltrea - VST - AMP Detonator`）と表示されます。
 
@@ -69,7 +69,7 @@ Detonator はエフェクトプラグインなので、トラックのインサ�
 
 Detonator を入れたインサートの欄から、Detonator の画面を開きます。
 
-画面の下にある **AMP**・**BOOST**・**FX**・**CAB** のボタンで、4 つのページを切り替えます。
+画面の下にある **AMP**・**BOOST**・**FX**・**CAB**・**EQ**・**FOOTSW** のボタンで、6 つのページを切り替えます。
 
 ## 画面の構成とパラメーター
 
@@ -101,17 +101,18 @@ Detonator を入れたインサートの欄から、Detonator の画面を開き
 
 | 番号 | 名前 | 範囲 | 初期値 | 内容 |
 |---|---|---|---|---|
-| 37 | Boost Type | TS9 / DS-1 / Dist+ / RAT | TS9 | ペダルの種類 |
+| 37 | Boost Type | TS9 / DS-1 / Dist+ / RAT / Eb | TS9 | ペダルの種類 |
 | 19 | Boost Drive | 0〜10 | 2.0 | ペダルの歪みの量 |
-| 20 | Boost Tone | 0〜10 | 5.0 | ペダルの音色。10 がいちばん明るい音です。Dist+ には音色のつまみが無いので、変わりません |
+| 20 | Boost Tone | 0〜10 | 5.0 | ペダルの音色。10 がいちばん明るい音です。Dist+ には音色のつまみが無いので、変わりません。Eb では Bright スイッチの代わりになります |
 | 21 | Boost Level | −12〜+18 dB | +6 dB | ペダルからアンプへ送る音量。上げるほどアンプが強く歪みます |
 
-4 種類のペダルは、どれも実物の回路をシミュレーションして作ったものです。
+5 種類のペダルは、どれも実物の回路をシミュレーションして作ったものです。ページの左に、選んだペダルの絵が出ます。ボタンでは、DS-1 を D3-1、RAT を MOUSE と表示します。
 
 - **TS9:** 中音が持ち上がるオーバードライブです
 - **DS-1:** 硬く明るい音のディストーションです
 - **Dist+:** シンプルなディストーションです。音色のつまみはありません
 - **RAT:** 太く荒い音のディストーションです
+- **Eb:** EP ブースターを元にしたクリーンブースターです。Drive は本物の 1 つだけのつまみに当たり、音を約 +4 dB から +16 dB まで大きくします。Tone は 0 が Bright スイッチを切った音、10 が入れた音です
 
 ### FX ページは、ディレイとリバーブのページです
 
@@ -144,18 +145,42 @@ Reverb は最初から On ですが、Rev Mix が 0 なので、リバーブは�
 
 ![CAB ページ](images/04_cab.png)
 
-上の段に Input Trim・Output・Low Cut・High Cut、下の CABINET の段にフォルダ表示（Cab Folder）・キャビネット表示（Cab）・前と次のボタン（Cab Step）・Cab Mode があります。
+上の段に Input Trim・Output・Low Cut、下の CABINET の段にフォルダ表示（Cab Folder）・キャビネット表示（Cab）・前と次のボタン（Cab Step）・Cab Mode があります。
 
 | 番号 | 名前 | 範囲 | 初期値 | 内容 |
 |---|---|---|---|---|
 | 2 | Input Trim | −12〜+12 dB | 0 dB | アンプに入るレベル。上げるほど強く歪みます |
 | 0 | Output | −40〜+6 dB | 0 dB | 出力レベル |
 | 13 | Low Cut | 20〜200 Hz | 80 Hz | アンプの前で低音を削ります。上げると低音が締まります |
-| 36 | High Cut | 2000〜20000 Hz | 20000 Hz | キャビネットのあとで高音を削ります（12 dB/oct）。20000 Hz では削りません |
 | 14 | Cab Folder | Built-in・My IRs・サブフォルダ・Off | Built-in | キャビネットのフォルダ切り替え |
 | 11 | Cab | 内蔵 17 種類・ユーザー IR / Off | Modern UK 2 | キャビネットの IR |
 | 15 | Cab Step | Prev / − / Next | − | キャビネットを 1 つ前・1 つ次へ送るボタン |
 | 12 | Cab Mode | IR / EQ | IR | IR の畳み込み、または軽い EQ によるキャビネットの再現 |
+
+### EQ ページは、キャビネットのあとのグラフィック EQ です
+
+![EQ ページ](images/05_eq.png)
+
+キャビネットのあとに置く 7 バンドのグラフィック EQ です。帯域の並びは Boss の GE-7 と同じです。EQ 専用の低音カット（EQ Low Cut）もあります。High Cut もこのページにあります。EQ を Off にしているあいだは EQ の処理を止めるので、CPU を使いません。High Cut は、EQ の On・Off に関係なく効きます。
+
+| 番号 | 名前 | 範囲 | 初期値 | 内容 |
+|---|---|---|---|---|
+| 39 | EQ | Off / On | Off | グラフィック EQ のオンとオフ |
+| 40 | EQ Low Cut | 20〜300 Hz | 20 Hz | キャビネットのあとで低音を削ります（24 dB/oct）。20 Hz では削りません |
+| 41〜47 | 100 Hz・200 Hz・400 Hz・800 Hz・1.6 kHz・3.2 kHz・6.4 kHz | −15〜+15 dB | 0 dB | それぞれの帯域を上げ下げします |
+| 36 | High Cut | 2000〜20000 Hz | 20000 Hz | キャビネットのあとで高音を削ります（12 dB/oct）。20000 Hz では削りません |
+
+### FOOTSW ページで、MIDI のフットスイッチからブースターをオンとオフにします
+
+![FOOTSW ページ](images/06_footsw.png)
+
+MPC のエフェクトには MIDI が届きません。そのため、プラグインが自分でコントロールチェンジ（CC）を受け取ることはできません。MPC の MIDI Learn を使うと、コントローラーから来た CC を、このページの Sw Boost に結び付けられます（おすすめの CC は 108 です）。
+
+| 番号 | 名前 | 範囲 | 初期値 | 内容 |
+|---|---|---|---|---|
+| 38 | Sw Boost | Off / On | Off | 値が 64 以上のとき Boost を切り替えます。そのあと、スイッチは自分でオフに戻ります |
+
+フットスイッチは、押したときに 127、離したときに 0 を送る形（モーメンタリー）にしてください。押すたびに 127 と 0 を交互に送る形（ラッチ）では、2 回に 1 回しか働きません。ラッチのスイッチは、Boost そのものに結び付けることもできます。本物のフットスイッチを MPC の MIDI Learn で結び付ける操作は、まだ確かめていません。
 
 ## キャビネット
 
@@ -165,7 +190,7 @@ Modern UK 2・Modern US 2・Modern US 3・80s UK 2・80s US 2・Vintage UK 2・V
 
 - 名前の末尾が「2」のものは中音と高音が比較的残り、「1」のものはより落ち着いた音になります
 - どのキャビネットも低音が強めです。低音が多すぎるときは、Bass を下げる、Low Cut を上げる、Cab Mode を EQ にする、のいずれかを試してください
-- 録音のときは、高音や低音が邪魔になることが多くあります。高音を削るときは High Cut を下げ、低音を削るときは Low Cut を上げてください
+- 録音のときは、高音や低音が邪魔になることが多くあります。高音を削るときは EQ ページの High Cut を下げ、低音を削るときは Low Cut を上げてください
 - キャビネットを切り替えたり、Off や EQ モードにしたりしても、音量が大きく変わらないようにそろえてあります
 - Cab Mode を EQ にすると、IR を使わずに軽い EQ でキャビネットの音を再現します。CPU の負荷を抑えたいときに使えます
 
@@ -199,7 +224,7 @@ MPC Sample にはプラグインの画面が無いため、この 6 つ以外の
 
 ## 信号の流れ
 
-Input Trim → Low Cut → ノイズゲート → ブースター（Boost が On のとき） → 真空管の歪み段（2 段か 3 段） → トーンスタック → パワー段（Sag） → Presence → キャビネット（IR / EQ） → High Cut → ディレイ → リバーブ → Output
+Input Trim → Low Cut → ノイズゲート → ブースター（Boost が On のとき） → 真空管の歪み段（2 段か 3 段） → トーンスタック → パワー段（Sag） → Presence → キャビネット（IR / EQ） → グラフィック EQ（EQ が On のとき） → High Cut → ディレイ → リバーブ → Output
 
 キャビネットまではモノラルで処理します。左右の入力を混ぜて 1 つにします。ディレイとリバーブはステレオで、左と右に違う音を出します。ディレイとリバーブを使わないときは、左右に同じ音が出ます。
 
@@ -224,7 +249,7 @@ Detonator は MIT ライセンスで公開しています。
 
 - Detonator: MIT ライセンス（Copyright (c) 2026 veltrea）
 - ソースコード: https://github.com/veltrea/amp-detonator
-- ブースターの 4 種類のペダル、ディレイ、リバーブは、veltrea のほかのプラグイン（Green Nine・Orange DS・Mustard Dist・Acid Line・AMP Quad Stack・Obsidian Stack）から写したものです。どれも MIT ライセンスです
+- ブースターの 5 種類のペダル、ディレイ、リバーブは、veltrea のほかのプラグイン（Green Nine・Orange DS・Mustard Dist・Acid Line・AMP Quad Stack・Obsidian Stack・AMP Brown Hot Rod）から写したものです。どれも MIT ライセンスです
 
 Detonator は、以下のオープンソースソフトウェアとデータを使って制作しています。
 
@@ -233,4 +258,4 @@ Detonator は、以下のオープンソースソフトウェアとデータを�
 - キャビネットの IR 17 種類: Kristoffer Ekstrand（Adventure Kid Research & Technology）さん、[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
 - MPC Plugin SDK のフレームワーク: MIT ライセンス（Copyright (c) inMusic Brands）
 
-「JCM800」「Marshall」「Bassman」「Fender」「Tube Screamer」「TS9」「Ibanez」「BOSS」「DS-1」「MXR」「Distortion+」「RAT」「ProCo」は、それぞれの持ち主の商標です。元になった回路の種類を示すためにだけ使っています。Detonator は、これらの会社とは関係がありません。
+「JCM800」「Marshall」「Bassman」「Fender」「Tube Screamer」「TS9」「Ibanez」「BOSS」「DS-1」「MXR」「Distortion+」「RAT」「ProCo」「Xotic」「EP Booster」「Echoplex」は、それぞれの持ち主の商標です。元になった回路の種類を示すためにだけ使っています。Detonator は、これらの会社とは関係がありません。
